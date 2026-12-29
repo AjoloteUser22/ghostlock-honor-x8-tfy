@@ -79,7 +79,11 @@ de Shizuku:
    en "Searching for wireless debugging service", desactiva y vuelve a activar
    la depuración inalámbrica y pulsa Start otra vez.
 3. Abre **TFY Root**, concede el permiso de Shizuku la primera vez y pulsa
-   **Rootear este boot**.
+   **Rootear este boot**. El botón debug **Diagnóstico** conserva vivo el holder
+   del roll y guarda X/S + craft/vphys para el boot actual, de modo que el
+   siguiente **Rootear** los reutiliza sin repetir censo/roll. El manager de
+   KernelSU Next se cierra antes/después del root y se abre una instancia
+   fresca 3 s después del éxito.
 
 La app copia en tiempo de compilación los binarios de `artifacts/` y `data/`,
 ejecuta la misma cadena censo → slide → roll → perfil GLK1 → GhostLock →

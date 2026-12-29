@@ -170,7 +170,12 @@ La app `tfy-root-app/` replica este runbook desde el teléfono usando Shizuku
    Start de nuevo.
 3. Abrir **TFY Root**, conceder permiso a Shizuku y pulsar **Rootear este boot**
    (en builds debug hay además **Diagnóstico**, que valida censo/roll/perfil sin
-   ejecutar el exploit).
+   ejecutar el exploit). Si se ejecuta **Diagnóstico**, se conserva el holder
+   del roll y se guarda X/S + craft/vphys en
+   `/data/local/tmp/gl-home/tfy-session-cache.txt`; el siguiente **Rootear**
+   del mismo boot lo reutiliza si el holder sigue vivo (ligado a `boot_id`).
+   El manager KernelSU Next se cierra antes y después del root y la app abre
+   una instancia nueva 3 s después de completar.
 
 Compilar e instalar:
 

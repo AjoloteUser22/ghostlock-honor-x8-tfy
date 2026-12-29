@@ -76,7 +76,11 @@ Expressive UI that runs the whole root flow on the phone through Shizuku:
    wireless debugging service", toggle Wireless debugging off/on and tap Start
    again.
 3. Open **TFY Root**, grant Shizuku permission on first launch, and tap
-   **Rootear este boot**.
+   **Rootear este boot**. The debug **Diagnóstico** button keeps the successful
+   roll holder alive and caches X/S + craft/vphys for the current boot, so the
+   next **Rootear** reuses them without repeating census/roll. The KernelSU Next
+   manager is closed before/after rooting and a fresh instance is opened 3 s
+   after success.
 
 The app bundles/copies at build time the binaries from `artifacts/` and
 `data/`, runs the same census → slide → roll → GLK1 profile → GhostLock →
