@@ -182,3 +182,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 Comprobación de que funciona: mismo resultado que `root_again.sh` (SELinux
 Enforcing, `kernelsu` en `/proc/modules`, `ksud` instalado y manager Working).
+
+Tras alcanzar root, la app guarda una marca ligada al `boot_id` actual y
+muestra **Rooteado en este boot** aunque se apague Shizuku o se cierre la app;
+la marca se borra sola al cambiar el `boot_id` tras un reinicio.

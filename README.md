@@ -80,7 +80,10 @@ Expressive UI that runs the whole root flow on the phone through Shizuku:
 
 The app bundles/copies at build time the binaries from `artifacts/` and
 `data/`, runs the same census → slide → roll → GLK1 profile → GhostLock →
-`ksud late-load` → Enforcing chain, and shows progress/logs in the UI. The app
+`ksud late-load` → Enforcing chain, and shows progress/logs in the UI. Once
+root is reached it remembers **Rooteado en este boot** (keyed to the kernel
+`boot_id`) even if Shizuku is closed; the flag is cleared automatically after
+a reboot. The app
 module itself only stores source, the tiny static profile template and the
 Gradle wrapper; binary assets are pulled from the parent repository during the
 build.

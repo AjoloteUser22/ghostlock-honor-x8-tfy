@@ -37,7 +37,8 @@ class ShizukuRunner(private val context: Context) {
     }
 
     fun status(): Status = try {
-        if (!Shizuku.pingBinder() || Shizuku.getUid() != Process.SHELL_UID) {
+        val uid = Shizuku.getUid()
+        if (!Shizuku.pingBinder() || (uid != Process.SHELL_UID && uid != 0)) {
             Status.NOT_RUNNING
         } else if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) {
             Status.PERMISSION_REQUIRED

@@ -83,7 +83,10 @@ de Shizuku:
 
 La app copia en tiempo de compilación los binarios de `artifacts/` y `data/`,
 ejecuta la misma cadena censo → slide → roll → perfil GLK1 → GhostLock →
-`ksud late-load` → Enforcing y muestra el progreso/logs en la interfaz. El
+`ksud late-load` → Enforcing y muestra el progreso/logs en la interfaz. Al
+alcanzar root recuerda **Rooteado en este boot** (ligado al `boot_id` del
+kernel) aunque Shizuku esté cerrado; la marca se limpia automáticamente al
+reiniciar el teléfono. El
 módulo de la app solo guarda el código, la plantilla de perfil estática y el
 wrapper de Gradle; los binarios se toman del repositorio padre al compilar.
 

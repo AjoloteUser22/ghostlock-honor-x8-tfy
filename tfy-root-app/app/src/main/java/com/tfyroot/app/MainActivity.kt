@@ -72,10 +72,12 @@ class MainActivity : ComponentActivity() {
     private var running by mutableStateOf(false)
     private var resultText by mutableStateOf<String?>(null)
     private var resultOk by mutableStateOf(false)
+    private var rooted by mutableStateOf(false)
     private val logs = mutableStateListOf<String>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        rooted = isRootedForCurrentBoot()
         shizuku = ShizukuRunner(applicationContext)
         shizuku.setStatusListener {
             runOnUiThread { refreshShizuku() }
@@ -84,11 +86,13 @@ class MainActivity : ComponentActivity() {
             TfyTheme {
                 TfyScreen(
                     status = shizukuStatus,
+                    rooted = rooted,
                     running = running,
                     logs = logs,
                     resultText = resultText,
                     resultOk = resultOk,
                     onOpenShizuku = ::openShizuku,
+                    onOpenKernelSU = ::openKernelSU,
                     onRequestPermission = { shizuku.requestPermission() },
                     onRoot = { startRoot(false) },
                     onDiagnose = { startRoot(true) },
@@ -99,6 +103,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        rooted = isRootedForCurrentBoot()
         refreshShizuku()
     }
 
@@ -118,6 +123,38 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun openKernelSU() {
+        runCatching {
+            val intent = packageManager.getLaunchIntentForPackage("com.rifsxd.ksunext")
+            if (intent != null) startActivity(intent)
+        }
+    }
+
+    private fun currentBootId(): String? = runCatching {
+        File("/proc/sys/kernel/random/boot_id").readText().trim()
+    }.getOrNull()?.takeIf { it.isNotEmpty() }
+
+    /** Root flag is tied to the current boot_id; a reboot invalidates it. */
+    private fun isRootedForCurrentBoot(): Boolean {
+        val prefs = getSharedPreferences(ROOT_PREFS, MODE_PRIVATE)
+        val saved = prefs.getString(KEY_ROOT_BOOT_ID, null)
+        val current = currentBootId()
+        val valid = current != null && saved == current
+        if (!valid && saved != null) {
+            prefs.edit().remove(KEY_ROOT_BOOT_ID).apply()
+        }
+        return valid
+    }
+
+    private fun markRootedForCurrentBoot() {
+        val current = currentBootId() ?: return
+        getSharedPreferences(ROOT_PREFS, MODE_PRIVATE)
+            .edit()
+            .putString(KEY_ROOT_BOOT_ID, current)
+            .apply()
+        rooted = true
+    }
+
     private fun startRoot(dryRun: Boolean) {
         if (running) return
         running = true
@@ -132,6 +169,9 @@ class MainActivity : ComponentActivity() {
                 running = false
                 window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                 resultOk = code == 0
+                if (code == 0 && !dryRun) {
+                    markRootedForCurrentBoot()
+                }
                 resultText = when {
                     dryRun && code == 0 -> "Diagnóstico OK: censo, roll y perfil válidos"
                     code == 0 -> "Root + KernelSU Next listos"
@@ -144,6 +184,11 @@ class MainActivity : ComponentActivity() {
                 refreshShizuku()
             },
         )
+    }
+
+    companion object {
+        private const val ROOT_PREFS = "tfy_root_state"
+        private const val KEY_ROOT_BOOT_ID = "rooted_boot_id"
     }
 }
 
@@ -183,11 +228,13 @@ private fun TfyTheme(content: @Composable () -> Unit) {
 @Composable
 private fun TfyScreen(
     status: ShizukuRunner.Status,
+    rooted: Boolean,
     running: Boolean,
     logs: List<String>,
     resultText: String?,
     resultOk: Boolean,
     onOpenShizuku: () -> Unit,
+    onOpenKernelSU: () -> Unit,
     onRequestPermission: () -> Unit,
     onRoot: () -> Unit,
     onDiagnose: () -> Unit,
@@ -258,19 +305,23 @@ private fun TfyScreen(
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 InfoRow("Modelo", model, compatible)
                 InfoRow("Kernel", kernel, kernel == TfyEngine.KERNEL_RELEASE)
-                InfoRow("SELinux", selinux, selinux == "Enforcing")
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Shizuku", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                    val (label, ok) = when (status) {
-                        ShizukuRunner.Status.READY -> "Listo" to true
-                        ShizukuRunner.Status.PERMISSION_REQUIRED -> "Sin permiso" to false
-                        ShizukuRunner.Status.NOT_RUNNING -> "Detenido" to false
+                if (rooted) {
+                    InfoRow("Root", "Activo en este boot", true)
+                } else {
+                    InfoRow("SELinux", selinux, selinux == "Enforcing")
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Shizuku", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                        val (label, ok) = when (status) {
+                            ShizukuRunner.Status.READY -> "Listo" to true
+                            ShizukuRunner.Status.PERMISSION_REQUIRED -> "Sin permiso" to false
+                            ShizukuRunner.Status.NOT_RUNNING -> "Detenido" to false
+                        }
+                        Text(
+                            label,
+                            color = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                            fontWeight = FontWeight.SemiBold,
+                        )
                     }
-                    Text(
-                        label,
-                        color = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
-                        fontWeight = FontWeight.SemiBold,
-                    )
                 }
             }
         }
@@ -280,6 +331,45 @@ private fun TfyScreen(
         }
 
         when {
+            rooted && !running -> {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(28.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF0B3B20)),
+                ) {
+                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                Icons.Rounded.CheckCircle,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(30.dp),
+                            )
+                            Spacer(Modifier.width(10.dp))
+                            Text(
+                                "Rooteado en este boot",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                        Text(
+                            "KernelSU Next está activo. No necesitas Shizuku hasta el próximo reinicio; el root se pierde al reiniciar el teléfono.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                Button(
+                    onClick = onOpenKernelSU,
+                    modifier = Modifier.fillMaxWidth().height(64.dp),
+                    shape = RoundedCornerShape(24.dp),
+                ) {
+                    Icon(Icons.AutoMirrored.Rounded.OpenInNew, null)
+                    Spacer(Modifier.width(10.dp))
+                    Text("Abrir KernelSU Next", fontWeight = FontWeight.SemiBold)
+                }
+            }
+
             running -> {
                 Row(
                     modifier = Modifier
@@ -405,23 +495,25 @@ private fun TfyScreen(
 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             FilledTonalButton(
-                onClick = onRoot,
+                onClick = {},
                 enabled = false,
                 shape = RoundedCornerShape(20.dp),
-            ) { Text("v0.1 TFY") }
-            OutlinedButton(
-                onClick = onOpenShizuku,
-                shape = RoundedCornerShape(20.dp),
-            ) {
-                Text("Shizuku")
-            }
-            if (BuildConfig.DEBUG) {
+            ) { Text("v${BuildConfig.VERSION_NAME} TFY") }
+            if (!rooted) {
                 OutlinedButton(
-                    onClick = onDiagnose,
-                    enabled = status == ShizukuRunner.Status.READY && !running,
+                    onClick = onOpenShizuku,
                     shape = RoundedCornerShape(20.dp),
                 ) {
-                    Text("Diagnóstico")
+                    Text("Shizuku")
+                }
+                if (BuildConfig.DEBUG) {
+                    OutlinedButton(
+                        onClick = onDiagnose,
+                        enabled = status == ShizukuRunner.Status.READY && !running,
+                        shape = RoundedCornerShape(20.dp),
+                    ) {
+                        Text("Diagnóstico")
+                    }
                 }
             }
         }
