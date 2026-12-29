@@ -1,0 +1,456 @@
+package com.tfyroot.app
+
+import android.content.Intent
+import android.os.Build
+import android.os.Bundle
+import android.view.WindowManager
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Error
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.tfyroot.app.BuildConfig
+import com.tfyroot.app.shizuku.ShizukuRunner
+import java.io.File
+
+class MainActivity : ComponentActivity() {
+    private lateinit var shizuku: ShizukuRunner
+    private var shizukuStatus by mutableStateOf(ShizukuRunner.Status.NOT_RUNNING)
+    private var running by mutableStateOf(false)
+    private var resultText by mutableStateOf<String?>(null)
+    private var resultOk by mutableStateOf(false)
+    private val logs = mutableStateListOf<String>()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        shizuku = ShizukuRunner(applicationContext)
+        shizuku.setStatusListener {
+            runOnUiThread { refreshShizuku() }
+        }
+        setContent {
+            TfyTheme {
+                TfyScreen(
+                    status = shizukuStatus,
+                    running = running,
+                    logs = logs,
+                    resultText = resultText,
+                    resultOk = resultOk,
+                    onOpenShizuku = ::openShizuku,
+                    onRequestPermission = { shizuku.requestPermission() },
+                    onRoot = { startRoot(false) },
+                    onDiagnose = { startRoot(true) },
+                )
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshShizuku()
+    }
+
+    override fun onDestroy() {
+        shizuku.close()
+        super.onDestroy()
+    }
+
+    private fun refreshShizuku() {
+        shizukuStatus = shizuku.status()
+    }
+
+    private fun openShizuku() {
+        runCatching {
+            val intent = packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")
+            if (intent != null) startActivity(intent)
+        }
+    }
+
+    private fun startRoot(dryRun: Boolean) {
+        if (running) return
+        running = true
+        resultText = null
+        logs.clear()
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        logs.add(if (dryRun) "Diagnóstico: conectando con Shizuku..." else "Conectando con Shizuku...")
+        shizuku.runFlow(
+            dryRun = dryRun,
+            onLog = { line -> logs.add(line) },
+            onComplete = { code ->
+                running = false
+                window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                resultOk = code == 0
+                resultText = when {
+                    dryRun && code == 0 -> "Diagnóstico OK: censo, roll y perfil válidos"
+                    code == 0 -> "Root + KernelSU Next listos"
+                    code == 9 -> "Proceso detenido: dispositivo o censo no válidos"
+                    code == 4 -> "El proceso terminó pero no se alcanzó Enforcing + kernelsu"
+                    code == -2 -> "Shizuku no está listo"
+                    code == -3 -> "Shizuku UserService no conectó"
+                    else -> "El proceso falló (código $code)"
+                }
+                refreshShizuku()
+            },
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun TfyTheme(content: @Composable () -> Unit) {
+    val colors = darkColorScheme(
+        primary = Color(0xFFB8F2C9),
+        onPrimary = Color(0xFF003919),
+        primaryContainer = Color(0xFF00522A),
+        onPrimaryContainer = Color(0xFFD6FFE0),
+        secondary = Color(0xFFFFD8E4),
+        onSecondary = Color(0xFF5C1138),
+        secondaryContainer = Color(0xFF7A294F),
+        onSecondaryContainer = Color(0xFFFFD8E4),
+        tertiary = Color(0xFFBFE9FF),
+        onTertiary = Color(0xFF003545),
+        background = Color(0xFF0E1510),
+        onBackground = Color(0xFFDFE5DC),
+        surface = Color(0xFF0E1510),
+        onSurface = Color(0xFFDFE5DC),
+        surfaceVariant = Color(0xFF3F4941),
+        onSurfaceVariant = Color(0xFFBFC9BF),
+        error = Color(0xFFFFB4AB),
+    )
+    MaterialExpressiveTheme(
+        colorScheme = colors,
+        motionScheme = MotionScheme.expressive(),
+    ) {
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            content()
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun TfyScreen(
+    status: ShizukuRunner.Status,
+    running: Boolean,
+    logs: List<String>,
+    resultText: String?,
+    resultOk: Boolean,
+    onOpenShizuku: () -> Unit,
+    onRequestPermission: () -> Unit,
+    onRoot: () -> Unit,
+    onDiagnose: () -> Unit,
+) {
+    val context = LocalContext.current
+    val model = remember { Build.MODEL ?: "?" }
+    val kernel = remember { System.getProperty("os.version") ?: "?" }
+    val selinux = remember {
+        runCatching {
+            val p = ProcessBuilder("/system/bin/getenforce").redirectErrorStream(true).start()
+            val out = p.inputStream.bufferedReader().readText().trim()
+            p.waitFor()
+            if (out == "Enforcing" || out == "Permissive") out else "—"
+        }.getOrDefault("?")
+    }
+    val compatible = kernel == TfyEngine.KERNEL_RELEASE &&
+        (model.contains(TfyEngine.MODEL) || model.contains("TFY-L33CQ"))
+    val logScroll = rememberScrollState()
+    LaunchedEffect(logs.size) {
+        if (logs.isNotEmpty()) logScroll.animateScrollTo(logScroll.maxValue)
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    listOf(Color(0xFF0E1510), Color(0xFF111C16), Color(0xFF0E1510)),
+                ),
+            )
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(52.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.Rounded.Shield,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(30.dp),
+                )
+            }
+            Spacer(Modifier.width(14.dp))
+            Column {
+                Text("TFY Root", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Text(
+                    "GhostLock + KernelSU Next",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(28.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)),
+        ) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                InfoRow("Modelo", model, compatible)
+                InfoRow("Kernel", kernel, kernel == TfyEngine.KERNEL_RELEASE)
+                InfoRow("SELinux", selinux, selinux == "Enforcing")
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Shizuku", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    val (label, ok) = when (status) {
+                        ShizukuRunner.Status.READY -> "Listo" to true
+                        ShizukuRunner.Status.PERMISSION_REQUIRED -> "Sin permiso" to false
+                        ShizukuRunner.Status.NOT_RUNNING -> "Detenido" to false
+                    }
+                    Text(
+                        label,
+                        color = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            }
+        }
+
+        if (!compatible) {
+            WarningCard("Este dispositivo no coincide con Honor X8 TFY-LX3 / kernel 4.19.157-perf+.")
+        }
+
+        when {
+            running -> {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(32.dp))
+                        .background(MaterialTheme.colorScheme.primaryContainer)
+                        .padding(vertical = 18.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    LoadingIndicator(
+                        modifier = Modifier.size(28.dp),
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                    Spacer(Modifier.width(14.dp))
+                    Text(
+                        "Procesando... mantén la app abierta",
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            }
+
+            status == ShizukuRunner.Status.NOT_RUNNING -> {
+                Button(
+                    onClick = onOpenShizuku,
+                    modifier = Modifier.fillMaxWidth().height(64.dp),
+                    shape = RoundedCornerShape(24.dp),
+                ) {
+                    Icon(Icons.AutoMirrored.Rounded.OpenInNew, null)
+                    Spacer(Modifier.width(10.dp))
+                    Text("Abrir Shizuku y activarlo por Wireless debugging", fontWeight = FontWeight.SemiBold)
+                }
+                Text(
+                    "Tras cada reinicio: abre Shizuku, inicia el servicio y vuelve a esta app.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            status == ShizukuRunner.Status.PERMISSION_REQUIRED -> {
+                Button(
+                    onClick = onRequestPermission,
+                    modifier = Modifier.fillMaxWidth().height(64.dp),
+                    shape = RoundedCornerShape(24.dp),
+                ) {
+                    Icon(Icons.Rounded.Lock, null)
+                    Spacer(Modifier.width(10.dp))
+                    Text("Conceder permiso a Shizuku", fontWeight = FontWeight.SemiBold)
+                }
+            }
+
+            else -> {
+                Button(
+                    onClick = onRoot,
+                    enabled = compatible && !running,
+                    modifier = Modifier.fillMaxWidth().height(72.dp),
+                    shape = RoundedCornerShape(28.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
+                ) {
+                    Icon(Icons.Rounded.PlayArrow, null, modifier = Modifier.size(30.dp))
+                    Spacer(Modifier.width(10.dp))
+                    Text("Rootear este boot", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+
+        if (resultText != null && !running) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = if (resultOk) Color(0xFF0B3B20) else Color(0xFF4A1717),
+                ),
+            ) {
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        if (resultOk) Icons.Rounded.CheckCircle else Icons.Rounded.Error,
+                        null,
+                        tint = if (resultOk) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Text(resultText, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+
+        if (logs.isNotEmpty()) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF0A100C)),
+            ) {
+                Column(Modifier.padding(14.dp)) {
+                    Text(
+                        "Registro",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(260.dp)
+                            .verticalScroll(logScroll),
+                    ) {
+                        logs.forEach { line ->
+                            Text(
+                                line,
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 11.sp,
+                                lineHeight = 15.sp,
+                                color = Color(0xFFC7F5D3),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            FilledTonalButton(
+                onClick = onRoot,
+                enabled = false,
+                shape = RoundedCornerShape(20.dp),
+            ) { Text("v0.1 TFY") }
+            OutlinedButton(
+                onClick = onOpenShizuku,
+                shape = RoundedCornerShape(20.dp),
+            ) {
+                Text("Shizuku")
+            }
+            if (BuildConfig.DEBUG) {
+                OutlinedButton(
+                    onClick = onDiagnose,
+                    enabled = status == ShizukuRunner.Status.READY && !running,
+                    shape = RoundedCornerShape(20.dp),
+                ) {
+                    Text("Diagnóstico")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun InfoRow(label: String, value: String, ok: Boolean) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Text(
+            value,
+            color = when {
+                value == "—" || value == "?" -> MaterialTheme.colorScheme.onSurfaceVariant
+                ok -> MaterialTheme.colorScheme.primary
+                else -> MaterialTheme.colorScheme.error
+            },
+            fontWeight = FontWeight.SemiBold,
+        )
+    }
+}
+
+@Composable
+private fun WarningCard(text: String) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF4A2A00)),
+    ) {
+        Text(text, modifier = Modifier.padding(14.dp), color = Color(0xFFFFDDB0))
+    }
+}

@@ -157,3 +157,28 @@ adb logcat -d -v brief | grep -E 'KernelSU Next|ksud::' | tail -20
 - No usar comandos externos de `/system/bin` después de activar Enforcing en el
   root script; usar builtins y `ksud`.
 - No dejar logs/printk de depuración masivos en el módulo final.
+
+## 6. App Android (TFY Root)
+
+La app `tfy-root-app/` replica este runbook desde el teléfono usando Shizuku
+(uid shell 2000, sin seccomp), sin PC:
+
+1. Instalar una vez Shizuku y KernelSU Next (`artifacts/KernelSU_Next...apk`).
+2. Tras cada reinicio: activar **Depuración inalámbrica** en Opciones de
+   desarrollador (misma red Wi-Fi), abrir Shizuku -> **Start**. Si se queda
+   buscando el servicio, desactivar y reactivar Depuración inalámbrica y pulsar
+   Start de nuevo.
+3. Abrir **TFY Root**, conceder permiso a Shizuku y pulsar **Rootear este boot**
+   (en builds debug hay además **Diagnóstico**, que valida censo/roll/perfil sin
+   ejecutar el exploit).
+
+Compilar e instalar:
+
+```bash
+cd tfy-root-app
+./gradlew :app:assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+Comprobación de que funciona: mismo resultado que `root_again.sh` (SELinux
+Enforcing, `kernelsu` en `/proc/modules`, `ksud` instalado y manager Working).

@@ -67,6 +67,34 @@ adb shell 'ps -A -o PID,PPID,NAME,USER | grep -i rifsxd'
 Abre KernelSU Next (`com.rifsxd.ksunext`): debe mostrar **Working**
 (`v3.4.0 (33294-4)`). `Superuser 0` es normal hasta que autorices una app.
 
+## App Android (TFY Root)
+
+`tfy-root-app/` es una app Android 13+ (minSdk 31, arm64) con interfaz
+Material 3 Expressive que ejecuta todo el flujo de root en el teléfono a través
+de Shizuku:
+
+1. Instala **Shizuku** y **KernelSU Next** (APK en `artifacts/`).
+2. Tras cada reinicio, activa **Depuración inalámbrica** en Opciones de
+   desarrollador, abre Shizuku y pulsa **Start** (sin PC). Si Shizuku se queda
+   en "Searching for wireless debugging service", desactiva y vuelve a activar
+   la depuración inalámbrica y pulsa Start otra vez.
+3. Abre **TFY Root**, concede el permiso de Shizuku la primera vez y pulsa
+   **Rootear este boot**.
+
+La app copia en tiempo de compilación los binarios de `artifacts/` y `data/`,
+ejecuta la misma cadena censo → slide → roll → perfil GLK1 → GhostLock →
+`ksud late-load` → Enforcing y muestra el progreso/logs en la interfaz. El
+módulo de la app solo guarda el código, la plantilla de perfil estática y el
+wrapper de Gradle; los binarios se toman del repositorio padre al compilar.
+
+Compilar e instalar:
+
+```bash
+cd tfy-root-app
+./gradlew :app:assembleDebug        # necesita Android SDK + JDK 21
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
 ## Contenido del repositorio
 
 ```text
@@ -95,6 +123,7 @@ kernel/
 scripts/
   build_ghostlock.sh    Compila ghostlock-select con Android NDK
   build_kernelsu.sh     Compila kernelsu.ko con un árbol kernel externo
+tfy-root-app/       App Android (TFY Root) con Shizuku y Material 3 Expressive
 analyze_x.py, gen_tfy_profile.py, solve_slide.py
 ```
 

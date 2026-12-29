@@ -65,6 +65,34 @@ adb shell 'ps -A -o PID,PPID,NAME,USER | grep -i rifsxd'
 Open KernelSU Next (`com.rifsxd.ksunext`). It should show **Working**
 (`v3.4.0 (33294-4)`). `Superuser 0` is normal until you authorize an app.
 
+## Android app (TFY Root)
+
+`tfy-root-app/` is an Android 13+ (minSdk 31, arm64) app with a Material 3
+Expressive UI that runs the whole root flow on the phone through Shizuku:
+
+1. Install **Shizuku** and **KernelSU Next** (APK in `artifacts/`).
+2. After each reboot, enable **Wireless debugging** in Developer options, open
+   Shizuku and tap **Start** (no PC needed). If Shizuku stays on "Searching for
+   wireless debugging service", toggle Wireless debugging off/on and tap Start
+   again.
+3. Open **TFY Root**, grant Shizuku permission on first launch, and tap
+   **Rootear este boot**.
+
+The app bundles/copies at build time the binaries from `artifacts/` and
+`data/`, runs the same census → slide → roll → GLK1 profile → GhostLock →
+`ksud late-load` → Enforcing chain, and shows progress/logs in the UI. The app
+module itself only stores source, the tiny static profile template and the
+Gradle wrapper; binary assets are pulled from the parent repository during the
+build.
+
+Build and install:
+
+```bash
+cd tfy-root-app
+./gradlew :app:assembleDebug        # needs Android SDK + JDK 21
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
 ## Repository contents
 
 ```text
@@ -93,6 +121,7 @@ kernel/
 scripts/
   build_ghostlock.sh    Builds ghostlock-select with the Android NDK
   build_kernelsu.sh     Builds kernelsu.ko with an external kernel tree
+tfy-root-app/       Android app (TFY Root) using Shizuku + Material 3 Expressive
 analyze_x.py, gen_tfy_profile.py, solve_slide.py
 ```
 
