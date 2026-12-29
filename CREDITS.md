@@ -1,0 +1,15 @@
+# Credits and licenses
+
+| Component | Location | License | Notes |
+|---|---|---|---|
+| GhostLock app (patched) | `ghostlock-app/` | Apache-2.0 | Based on NebuSec/CyberMeowfia, JoinChang/ghostlock-oneplus and x-spy/CVE-2026-43499-popsicle. |
+| KernelSU Next kernel module | `kernel/ksunext_tfy/` | GPL-2.0 | Adapted to Honor TFY 4.19.157. KernelSU Next by rifsxd, based on KernelSU by tiann and contributors. |
+| KernelSU Next userspace | `kernel/ksunext-userspace/` | GPL-3.0 | Source for `ksud` 3.4.0. |
+
+Root-level scripts and documentation are Apache-2.0, copyright 2026
+AjoloteUser22. Bundled components keep their own licenses as listed above
+(license files are in each component directory).
+
+`firmware/tfy-symbols.txt.gz` is a plain symbol/address list generated from
+the target kernel for offset calculation. No vendor firmware images or kernel
+source trees are included in this repository.

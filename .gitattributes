@@ -1,0 +1,10 @@
+* text=auto
+*.apk binary
+*.ko binary
+*.gz binary
+artifacts/ghostlock-select binary
+artifacts/ksud-3.4.0 binary
+data/x_census_hold3 binary
+data/x_census_hold4 binary
+data/parse_check_w2va binary
+docs/** linguist-documentation

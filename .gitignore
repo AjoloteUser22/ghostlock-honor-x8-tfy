@@ -1,0 +1,33 @@
+# Runtime files created by the operational scripts
+data/__pycache__/
+__pycache__/
+*.pyc
+data/.roll_last.log
+data/.ghostlock_policy.*
+data/x-census-*.log
+data/gate-ksu-*.log
+data/root-script-log-*.txt
+data/parse-ksu-*.txt
+data/gen-ksu-*.txt
+data/slide-*.txt
+data/tfy-profile-ksu-*.bin
+data/recensus-*.out
+data/roll-*.out
+data/finish-*.out
+# Local Gradle/Android build outputs
+ghostlock-app/.gradle/
+ghostlock-app/.kotlin/
+ghostlock-app/build/
+# Kernel module build outputs
+kernel/ksunext_tfy/kernel/*.o
+kernel/ksunext_tfy/kernel/*.mod
+kernel/ksunext_tfy/kernel/*.mod.c
+kernel/ksunext_tfy/kernel/.tmp_versions/
+kernel/ksunext_tfy/kernel/modules.order
+kernel/ksunext_tfy/kernel/Module.symvers
+kernel/ksunext_tfy/kernel/.*.cmd
+kernel/ksunext_tfy/kernel/*.ko
+# External kernel build tree / vendor firmware (not redistributed)
+kernel/kernel_tfy_build/
+firmware/*.elf
+firmware/kernel_Image

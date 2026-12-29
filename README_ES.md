@@ -1,0 +1,113 @@
+# GhostLock + KernelSU Next — Honor X8 TFY-LX3
+
+[English](README.md) | **Español**
+
+Root runtime y KernelSU Next v3.4.0 (33294-4) en el Honor X8 TFY-LX3
+(kernel `4.19.157-perf+`), usando GhostLock (`CVE-2026-43499`) y un
+`kernelsu.ko` adaptado a TFY.
+
+No parchea `boot.img` ni particiones. El root se pierde al reiniciar; vuelve a
+ejecutar `bash data/root_again.sh` después de cada boot.
+
+> Trabajo experimental para tu propio Honor X8 TFY-LX3. Los offsets y perfiles
+> son específicos de este dispositivo/build de kernel; no lo ejecutes en otros
+> modelos.
+
+## Requisitos
+
+- Honor X8 TFY-LX3 con depuración USB activa y ADB autorizado.
+- Host Linux con `adb`, `python3` y `nm` (`binutils`) en `PATH`.
+- Binarios precompilados de `artifacts/` (incluidos).
+
+## Volver a poner root tras un reinicio
+
+```bash
+git clone https://github.com/AjoloteUser22/ghostlock-honor-x8-tfy.git
+cd ghostlock-honor-x8-tfy
+bash data/root_again.sh
+```
+
+El script mide los valores KASLR del boot, busca páginas válidas, genera el
+perfil, ejecuta GhostLock, carga `kernelsu.ko` con `ksud late-load` y vuelve a
+dejar SELinux en Enforcing. Si termina bien imprime:
+
+```text
+>>> ROOT + KERNELSU NEXT LISTOS
+```
+
+Comprobación:
+
+```bash
+adb shell getenforce                              # Enforcing
+adb shell 'grep "^kernelsu " /proc/modules'       # kernelsu ...
+adb shell 'ps -A -o PID,PPID,NAME,USER | grep -i rifsxd'
+```
+
+Abre KernelSU Next (`com.rifsxd.ksunext`): debe mostrar **Working**
+(`v3.4.0 (33294-4)`). `Superuser 0` es normal hasta que autorices una app.
+
+## Contenido del repositorio
+
+```text
+artifacts/          Binarios runtime precompilados y md5sums
+  ghostlock-select      Binario GhostLock parcheado
+  kernelsu.ko           Módulo KernelSU Next para TFY 4.19.157
+  ksud-3.4.0            ksud userspace (UAPI 4)
+  KernelSU_Next_v3.4.0_33294-release.apk
+data/               Scripts runtime y binarios auxiliares
+  root_again.sh         Script principal de re-root
+  recensus_roll_gen.sh  Paso de censo KASLR
+  roll_v_ksu.sh         Paso de selección de páginas
+  finish_ksu_boot.sh    Generación de perfil, exploit y late-load
+  x_census_hold3/4      Binarios de censo/holder (+ x_census_fast.c)
+  parse_check_w2va      Comprobador de perfil (+ fuentes)
+firmware/
+  tfy-symbols.txt.gz    Tabla de símbolos del kernel para calcular offsets
+docs/
+  OPERATIONS.md         Runbook, notas de build y diagnóstico
+  LLM_METHOD.md         Explicación técnica del método completo
+  HISTORY.md            Historia del proyecto y enfoques descartados
+ghostlock-app/      Fuente parcheada de GhostLock (Apache-2.0)
+kernel/
+  ksunext_tfy/          Fuente del módulo KernelSU Next adaptado a TFY (GPL-2.0)
+  ksunext-userspace/    Fuente userspace / ksud de KernelSU Next (GPL-3.0)
+scripts/
+  build_ghostlock.sh    Compila ghostlock-select con Android NDK
+  build_kernelsu.sh     Compila kernelsu.ko con un árbol kernel externo
+analyze_x.py, gen_tfy_profile.py, solve_slide.py
+```
+
+## Firmware y builds
+
+No se redistribuyen imágenes de firmware vendor ni el árbol completo de código
+del kernel Honor. `solve_slide.py` y `gen_tfy_profile.py` funcionan
+directamente con `firmware/tfy-symbols.txt.gz`; si prefieres usar un ELF
+extraído de tu propia OTA, define `TFY_KERNEL_ELF=/ruta/kernel_tfy.elf`.
+
+Para recompilar el módulo necesitas tu propio árbol de build del kernel Honor
+4.19.157 y un toolchain proton-clang. Apunta `TFY_KERNEL_BUILD` a ese árbol (o
+colócalo en `kernel/kernel_tfy_build`) y ejecuta `bash scripts/build_kernelsu.sh`.
+`build_ghostlock.sh` necesita Android NDK r28b (`NDK_ROOT`).
+
+## Documentación
+
+- [`docs/OPERATIONS.md`](docs/OPERATIONS.md) — pasos de re-root, flujo manual, builds y fallos comunes.
+- [`docs/LLM_METHOD.md`](docs/LLM_METHOD.md) — cómo funcionan la cadena de exploit, el perfil y el módulo.
+- [`docs/HISTORY.md`](docs/HISTORY.md) — historia del proyecto y enfoques descartados.
+- [`CREDITS.md`](CREDITS.md) — proyectos upstream y licencias.
+
+## Alcance y seguridad
+
+- Solo para el Honor X8 TFY-LX3 del dueño, con el kernel vendor stock
+  `4.19.157-perf+`.
+- Sin cambios permanentes: `boot.img` y particiones no se tocan.
+- Hacer root puede anular la garantía o dejar el dispositivo sin arrancar si se
+  usa mal. Úsalo bajo tu responsabilidad.
+- En el root script no uses binarios externos de `/system/bin` después de
+  restaurar Enforcing; usa builtins del shell y `ksud`.
+
+## Créditos y licencia
+
+La documentación, scripts y código original de la raíz están bajo
+[Apache-2.0](LICENSE). Los componentes incluidos mantienen sus licencias; ver
+[CREDITS.md](CREDITS.md).
