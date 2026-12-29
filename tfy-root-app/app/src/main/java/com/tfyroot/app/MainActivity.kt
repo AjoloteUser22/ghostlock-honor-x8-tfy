@@ -3,6 +3,8 @@ package com.tfyroot.app
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -171,6 +173,9 @@ class MainActivity : ComponentActivity() {
                 resultOk = code == 0
                 if (code == 0 && !dryRun) {
                     markRootedForCurrentBoot()
+                    // KernelSU Next manager was force-stopped before/after root;
+                    // open a fresh instance once the module is active.
+                    Handler(Looper.getMainLooper()).postDelayed({ openKernelSU() }, 3000L)
                 }
                 resultText = when {
                     dryRun && code == 0 -> "Diagnóstico OK: censo, roll y perfil válidos"
