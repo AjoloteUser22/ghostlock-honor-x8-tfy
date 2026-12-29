@@ -98,14 +98,21 @@ analyze_x.py, gen_tfy_profile.py, solve_slide.py
 
 ## Firmware and builds
 
-Vendor firmware images and the full Honor kernel source tree are not
-redistributed here. `solve_slide.py` and `gen_tfy_profile.py` work directly
-from `firmware/tfy-symbols.txt.gz`; to use an ELF extracted from your own OTA
-instead, set `TFY_KERNEL_ELF=/path/to/kernel_tfy.elf`.
+Vendor firmware images are not included. The Linux 4.19.157 kernel source tree
+for the Honor X8 TFY-LX3 is published separately in
+[honor-x8-tfy-kernel-4.19.157](https://github.com/AjoloteUser22/honor-x8-tfy-kernel-4.19.157).
+Clone it as `kernel/kernel_tfy_build` to build `kernelsu.ko`:
 
-To rebuild the module you need a matching Honor 4.19.157 kernel build tree of
-your own and a proton-clang toolchain. Point `TFY_KERNEL_BUILD` at the tree
-(or place it at `kernel/kernel_tfy_build`) and run `bash scripts/build_kernelsu.sh`.
+```bash
+git clone https://github.com/AjoloteUser22/honor-x8-tfy-kernel-4.19.157.git kernel/kernel_tfy_build
+# needs proton-clang in $PROTON_CLANG (default ~/proton-clang/bin)
+bash scripts/build_kernelsu.sh
+```
+
+`TFY_KERNEL_BUILD` can point to another matching tree instead.
+`solve_slide.py` and `gen_tfy_profile.py` work directly from
+`firmware/tfy-symbols.txt.gz`; to use an ELF extracted from your own OTA
+instead, set `TFY_KERNEL_ELF=/path/to/kernel_tfy.elf`.
 `build_ghostlock.sh` needs Android NDK r28b (`NDK_ROOT`).
 
 ## Documentation

@@ -11,5 +11,7 @@ AjoloteUser22. Bundled components keep their own licenses as listed above
 (license files are in each component directory).
 
 `firmware/tfy-symbols.txt.gz` is a plain symbol/address list generated from
-the target kernel for offset calculation. No vendor firmware images or kernel
-source trees are included in this repository.
+the target kernel for offset calculation. No vendor firmware images are
+included in this repository. The Linux 4.19.157 kernel source tree for the
+Honor X8 TFY-LX3 (GPL-2.0) lives in a separate repository:
+[honor-x8-tfy-kernel-4.19.157](https://github.com/AjoloteUser22/honor-x8-tfy-kernel-4.19.157).

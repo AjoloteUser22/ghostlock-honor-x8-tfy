@@ -79,12 +79,15 @@ Reglas críticas:
 ### 2.1 `kernelsu.ko` (TFY adaptado)
 
 El repo incluye la fuente adaptada y el módulo ya compilado
-(`artifacts/kernelsu.ko`), pero no el árbol de build del kernel Honor. Para
-recompilar necesitas tu propio árbol 4.19.157 con headers/config Honor y
-colocarlo en `kernel/kernel_tfy_build` o apuntar `TFY_KERNEL_BUILD` a él.
+(`artifacts/kernelsu.ko`), pero no el árbol de build del kernel Honor. El árbol
+de código fuente 4.19.157 para TFY-LX3 está en
+[honor-x8-tfy-kernel-4.19.157](https://github.com/AjoloteUser22/honor-x8-tfy-kernel-4.19.157).
+Clónalo como `kernel/kernel_tfy_build` para compilar `kernelsu.ko` (o apunta
+`TFY_KERNEL_BUILD` a otro árbol equivalente):
 
 ```bash
 cd <repo>
+git clone https://github.com/AjoloteUser22/honor-x8-tfy-kernel-4.19.157.git kernel/kernel_tfy_build
 bash scripts/build_kernelsu.sh
 ```
 
