@@ -9,6 +9,20 @@ PFX=${1:-"auto$(date +%H%M%S)"}
 DEVGL=/data/local/tmp/gl-home
 echo "=== root_again $PFX ==="
 adb get-state >/dev/null 2>&1 || { echo "FATAL: adb no conectado/autorizado"; exit 9; }
+# Compatibilidad: solo Honor X8 TFY-LX3 con kernel vendor 4.19.157-perf+
+KREL=$(adb shell uname -r 2>/dev/null | tr -d '\r')
+MODEL=$(adb shell getprop ro.product.model 2>/dev/null | tr -d '\r')
+echo "device: model=$MODEL kernel=$KREL"
+if [ "$KREL" != "4.19.157-perf+" ]; then
+  echo "FATAL: kernel '$KREL' no soportado; este repo es solo para Honor X8 TFY-LX3 (4.19.157-perf+)."
+  exit 9
+fi
+if [ "${SKIP_MODEL_CHECK:-0}" != "1" ]; then
+  case "$MODEL" in
+    *TFY-LX3*|*TFY-L33CQ*) ;;
+    *) echo "FATAL: modelo '$MODEL' no coincide con Honor X8 TFY-LX3. Abortando (SKIP_MODEL_CHECK=1 solo si estás seguro)."; exit 9;;
+  esac
+fi
 BT=$(adb shell 'grep btime /proc/stat | tr -dc 0-9')
 GE=$(adb shell getenforce 2>/dev/null | tr -d '\r')
 printf 'btime=%s getenforce=%s\n' "$BT" "$GE"

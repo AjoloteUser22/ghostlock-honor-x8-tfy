@@ -12,17 +12,37 @@ It does not patch `boot.img` or partitions. Root is lost on reboot; run
 > Experimental work for your own Honor X8 TFY-LX3. Offsets and profiles are
 > specific to this device/kernel build; do not run it on other models.
 
-## Requirements
+## Requirements and compatibility
 
-- Honor X8 TFY-LX3 with USB debugging enabled and ADB authorized.
+- **Exact device:** Honor X8 **TFY-LX3** (`HNTFY-Q`). Other Honor X8 variants
+  (X8a, X8b, X8 5G, etc.) are not supported.
+- **Exact kernel:** stock vendor `4.19.157-perf+` matching the symbol table in
+  `firmware/tfy-symbols.txt.gz`. Updated firmware with a different kernel
+  build will not match these offsets.
+- USB debugging enabled and ADB authorized.
 - Linux host with `adb`, `python3` and `nm` (`binutils`) in `PATH`.
 - Prebuilt binaries from `artifacts/` (included).
 
-## Re-root after reboot
+Before running, confirm both values:
+
+```bash
+adb shell getprop ro.product.model   # TFY-LX3
+adb shell uname -r                   # 4.19.157-perf+
+```
+
+If either differs, **do not run it**. `data/root_again.sh` also checks them
+and aborts on mismatch (`SKIP_MODEL_CHECK=1` skips only the model check).
+
+## First run and re-root after reboot
 
 ```bash
 git clone https://github.com/AjoloteUser22/ghostlock-honor-x8-tfy.git
 cd ghostlock-honor-x8-tfy
+
+# One time: install the KernelSU Next manager
+adb install -r artifacts/KernelSU_Next_v3.4.0_33294-release.apk
+
+# Root the current boot (repeat this after every reboot)
 bash data/root_again.sh
 ```
 

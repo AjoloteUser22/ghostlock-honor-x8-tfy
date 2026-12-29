@@ -4,17 +4,29 @@
 
 Requisitos:
 
-- Honor X8 TFY-LX3 conectado por USB con **ADB autorizado**.
-- El teléfono puede estar desbloqueado o no (no tiene PIN; esperar a que
-  termine de bootear).
+- Honor X8 **TFY-LX3** conectado por USB con **ADB autorizado**.
+- Kernel vendor stock `4.19.157-perf+`. Comprobar antes:
+  `adb shell getprop ro.product.model` (debe ser `TFY-LX3`) y
+  `adb shell uname -r` (debe ser `4.19.157-perf+`). Si no coincide, no
+  continuar.
+- Teléfono arrancado (desbloquear la pantalla si hiciera falta).
 - Host con `adb`, `python3`, `nm` y los artefactos de `artifacts/`.
 
-Comando único:
+Primera vez: instalar el manager KernelSU Next.
+
+```bash
+adb install -r artifacts/KernelSU_Next_v3.4.0_33294-release.apk
+```
+
+Comando único (repetir tras cada reinicio):
 
 ```bash
 cd <repo>
 bash data/root_again.sh               # opcional: bash data/root_again.sh b112
 ```
+
+El script comprueba modelo y kernel al inicio y aborta si no coinciden
+(`SKIP_MODEL_CHECK=1` omite solo la comprobación de modelo).
 
 Qué hace:
 

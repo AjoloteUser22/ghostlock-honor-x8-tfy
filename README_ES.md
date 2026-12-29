@@ -13,17 +13,38 @@ ejecutar `bash data/root_again.sh` después de cada boot.
 > son específicos de este dispositivo/build de kernel; no lo ejecutes en otros
 > modelos.
 
-## Requisitos
+## Requisitos y compatibilidad
 
-- Honor X8 TFY-LX3 con depuración USB activa y ADB autorizado.
+- **Dispositivo exacto:** Honor X8 **TFY-LX3** (`HNTFY-Q`). Otras variantes del
+  Honor X8 (X8a, X8b, X8 5G, etc.) no son compatibles.
+- **Kernel exacto:** vendor stock `4.19.157-perf+` que coincide con la tabla de
+  símbolos de `firmware/tfy-symbols.txt.gz`. Un firmware actualizado con otro
+  build de kernel no coincidirá con estos offsets.
+- Depuración USB activa y ADB autorizado.
 - Host Linux con `adb`, `python3` y `nm` (`binutils`) en `PATH`.
 - Binarios precompilados de `artifacts/` (incluidos).
 
-## Volver a poner root tras un reinicio
+Antes de ejecutar, confirma ambos valores:
+
+```bash
+adb shell getprop ro.product.model   # TFY-LX3
+adb shell uname -r                   # 4.19.157-perf+
+```
+
+Si alguno no coincide, **no lo ejecutes**. `data/root_again.sh` también los
+comprueba y se detiene si no coinciden (`SKIP_MODEL_CHECK=1` omite solo la
+comprobación de modelo).
+
+## Primera vez y re-root tras reinicio
 
 ```bash
 git clone https://github.com/AjoloteUser22/ghostlock-honor-x8-tfy.git
 cd ghostlock-honor-x8-tfy
+
+# Una vez: instalar el manager KernelSU Next
+adb install -r artifacts/KernelSU_Next_v3.4.0_33294-release.apk
+
+# Root del boot actual (repetir tras cada reinicio)
 bash data/root_again.sh
 ```
 
