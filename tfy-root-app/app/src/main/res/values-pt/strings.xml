@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TFY Root</string>
+    <string name="subtitle">GhostLock + KernelSU Next</string>
+    <string name="label_model">Modelo</string>
+    <string name="label_kernel">Kernel</string>
+    <string name="label_selinux">SELinux</string>
+    <string name="label_shizuku">Shizuku</string>
+    <string name="label_root">Root</string>
+    <string name="root_active_boot">Ativo neste boot</string>
+    <string name="status_ready">Pronto</string>
+    <string name="status_no_permission">Sem permissão</string>
+    <string name="status_stopped">Parado</string>
+    <string name="warning_unsupported_device">Este dispositivo não corresponde ao Honor X8 TFY-LX3 / kernel 4.19.157-perf+.</string>
+    <string name="processing_keep_open">Processando... mantenha o app aberto</string>
+    <string name="open_shizuku_wireless">Abra o Shizuku e inicie-o via Depuração sem fio</string>
+    <string name="reboot_hint">Após cada reinício: abra o Shizuku, inicie o serviço e volte a este app.</string>
+    <string name="grant_shizuku_permission">Conceder permissão ao Shizuku</string>
+    <string name="root_this_boot">Obter root neste boot</string>
+    <string name="rooted_title">Root ativo neste boot</string>
+    <string name="rooted_message">O KernelSU Next está ativo. Você não precisa do Shizuku até o próximo reinício; o root é perdido quando o celular reinicia.</string>
+    <string name="open_kernelsu_next">Abrir KernelSU Next</string>
+    <string name="diagnostic_button">Diagnóstico</string>
+    <string name="version_footer">v%1$s TFY</string>
+    <string name="log_title">Registro</string>
+    <string name="result_diag_ok">Diagnóstico OK: censo, roll e perfil válidos</string>
+    <string name="result_root_ok">Root + KernelSU Next prontos</string>
+    <string name="result_stopped_bad_device">Parado: dispositivo não suportado ou censo inválido</string>
+    <string name="result_final_failed">O processo terminou, mas Enforcing + kernelsu não foi atingido</string>
+    <string name="result_shizuku_not_ready">O Shizuku não está pronto</string>
+    <string name="result_service_not_connected">O Shizuku UserService não se conectou</string>
+    <string name="result_failed_code">O processo falhou (código %1$d)</string>
+    <string name="log_connecting_diag">Diagnóstico: conectando ao Shizuku...</string>
+    <string name="log_connecting">Conectando ao Shizuku...</string>
+    <string name="srv_already_running">Já existe um processo em execução (ignorado)</string>
+    <string name="srv_start_uid">Iniciando TFY Root (uid=%1$d)</string>
+    <string name="srv_device">Dispositivo: modelo=%1$s kernel=%2$s</string>
+    <string name="srv_fatal_kernel">FATAL: kernel \'%1$s\' não suportado; é necessário %2$s</string>
+    <string name="srv_fatal_model">FATAL: modelo \'%1$s\' não corresponde ao Honor X8 TFY-LX3</string>
+    <string name="srv_initial_state">Estado inicial: SELinux=%1$s kernelsu=%2$s</string>
+    <string name="srv_state_enforcing">Enforcing</string>
+    <string name="srv_state_not_enforcing">não Enforcing</string>
+    <string name="srv_manager_detected">Gerenciador KernelSU Next detectado (%1$s); fechando para atualizar seu estado...</string>
+    <string name="srv_manager_not_open">O gerenciador KernelSU Next não estava aberto; será aberto ao concluir o root.</string>
+    <string name="srv_already_rooted">KernelSU já está carregado neste boot; nada a fazer.</string>
+    <string name="srv_manager_open_in_3s">O KernelSU Next será aberto em 3 s...</string>
+    <string name="srv_cant_create_dir">Não foi possível criar %1$s</string>
+    <string name="srv_cant_copy">Não foi possível copiar %1$s: %2$s</string>
+    <string name="srv_preparing_binaries">Preparando binários em %1$s...</string>
+    <string name="srv_holder_cached">  holder x_census_hold4 está ativo (pid=%1$s); mantendo seu binário</string>
+    <string name="srv_reuse_xs">[1/3] Reutilizando X/S do diagnóstico para este boot (X=%1$s S=%2$s)</string>
+    <string name="srv_hold3_pid">  holder hold3 pid=%1$s</string>
+    <string name="srv_census_attempt">[1/3] Censo KASLR (tentativa %1$d/3)...</string>
+    <string name="srv_no_hold_retry">  NO HOLD START; tentando novamente</string>
+    <string name="srv_census_xs">  X=%1$s S=%2$s</string>
+    <string name="srv_census_rejected">  Censo rejeitado (X=%1$s, S=%2$s)</string>
+    <string name="srv_fatal_census">FATAL: não foi obtido um censo válido (X/S)</string>
+    <string name="srv_reuse_roll">[2/3] Reutilizando roll do diagnóstico: craft=%1$s vphys=%2$s pid=%3$s</string>
+    <string name="srv_searching_roll">[2/3] Buscando página craft/V (roll)...</string>
+    <string name="srv_roll_no_hold">  roll %1$d NO HOLD START</string>
+    <string name="srv_good_roll">  GOOD roll %1$d: craft=%2$s vphys=%3$s pid=%4$s</string>
+    <string name="srv_roll_failed">  tentativa roll %1$d falhou</string>
+    <string name="srv_fatal_roll">FATAL: nenhum GOOD roll após 200 tentativas</string>
+    <string name="srv_generating_profile">[3/3] Gerando perfil e executando o GhostLock...</string>
+    <string name="srv_invalid_profile">Perfil gerado inválido</string>
+    <string name="srv_profile_validation_failed">O perfil não passou na validação (12/12)</string>
+    <string name="srv_profile_ok">  perfil %1$d bytes w1=%2$s w2=%3$s (12/12 OK)</string>
+    <string name="srv_diag_ok">DIAGNÓSTICO OK: censo, roll e perfil válidos (sem executar o exploit)</string>
+    <string name="srv_diag_values">  X=%1$s S=%2$s craft=%3$s vphys=%4$s</string>
+    <string name="srv_holder_kept">  holder x_census_hold4 mantido ativo para reutilização no Root (pid=%1$s)</string>
+    <string name="srv_holder_missing_warn">  AVISO: holder não detectado; o Root repetirá o roll</string>
+    <string name="srv_fatal_holder_dead">FATAL: o holder x_census_hold4 morreu antes do gate</string>
+    <string name="srv_gate_timeout">  Timeout do gate (120s)</string>
+    <string name="srv_final_state_ok">Estado final: Enforcing, kernelsu carregado, ksud=%1$s</string>
+    <string name="srv_ksud_ok">ok</string>
+    <string name="srv_ksud_review">verificar</string>
+    <string name="srv_root_ready">&gt;&gt;&gt; ROOT + KERNELSU NEXT PRONTOS</string>
+    <string name="srv_final_failed">Estado final não atingido (Enforcing=%1$s kernelsu=%2$s ksud=%3$s)</string>
+    <string name="srv_check_logs">Verifique .ghostlock_gate_run.log / .ghostlock_ksu.log em %1$s</string>
+    <string name="srv_error">ERRO: %1$s: %2$s</string>
+    <string name="srv_cancelled">Cancelado</string>
+</resources>

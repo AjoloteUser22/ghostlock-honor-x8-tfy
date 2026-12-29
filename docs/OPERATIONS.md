@@ -161,7 +161,8 @@ adb logcat -d -v brief | grep -E 'KernelSU Next|ksud::' | tail -20
 ## 6. App Android (TFY Root)
 
 La app `tfy-root-app/` replica este runbook desde el teléfono usando Shizuku
-(uid shell 2000, sin seccomp), sin PC:
+(uid shell 2000, sin seccomp), sin PC. Su interfaz y logs están localizados en
+inglés, portugués, chino, japonés, coreano y francés (fallback a inglés):
 
 1. Instalar una vez Shizuku y KernelSU Next (`artifacts/KernelSU_Next...apk`).
 2. Tras cada reinicio: activar **Depuración inalámbrica** en Opciones de

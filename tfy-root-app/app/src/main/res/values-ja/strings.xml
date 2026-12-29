@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TFY Root</string>
+    <string name="subtitle">GhostLock + KernelSU Next</string>
+    <string name="label_model">モデル</string>
+    <string name="label_kernel">カーネル</string>
+    <string name="label_selinux">SELinux</string>
+    <string name="label_shizuku">Shizuku</string>
+    <string name="label_root">Root</string>
+    <string name="root_active_boot">この起動で有効</string>
+    <string name="status_ready">準備完了</string>
+    <string name="status_no_permission">権限なし</string>
+    <string name="status_stopped">停止済み</string>
+    <string name="warning_unsupported_device">このデバイスは Honor X8 TFY-LX3 / カーネル 4.19.157-perf+ と一致しません。</string>
+    <string name="processing_keep_open">処理中…アプリを開いたままにしてください</string>
+    <string name="open_shizuku_wireless">Shizuku を開き、ワイヤレスデバッグで起動してください</string>
+    <string name="reboot_hint">再起動のたびに：Shizuku を開いてサービスを開始し、このアプリに戻ってください。</string>
+    <string name="grant_shizuku_permission">Shizuku の権限を許可</string>
+    <string name="root_this_boot">この起動で Root を取得</string>
+    <string name="rooted_title">この起動で Root 取得済み</string>
+    <string name="rooted_message">KernelSU Next が有効です。次の再起動まで Shizuku は不要です。スマートフォンの再起動で Root は失われます。</string>
+    <string name="open_kernelsu_next">KernelSU Next を開く</string>
+    <string name="diagnostic_button">診断</string>
+    <string name="version_footer">v%1$s TFY</string>
+    <string name="log_title">ログ</string>
+    <string name="result_diag_ok">診断 OK：KASLR 調査、roll、プロファイルは有効です</string>
+    <string name="result_root_ok">Root + KernelSU Next 準備完了</string>
+    <string name="result_stopped_bad_device">停止：未対応のデバイスまたは無効な調査結果</string>
+    <string name="result_final_failed">処理は終了しましたが Enforcing + kernelsu に到達しませんでした</string>
+    <string name="result_shizuku_not_ready">Shizuku の準備ができていません</string>
+    <string name="result_service_not_connected">Shizuku UserService に接続できませんでした</string>
+    <string name="result_failed_code">処理が失敗しました（コード %1$d）</string>
+    <string name="log_connecting_diag">診断：Shizuku に接続中…</string>
+    <string name="log_connecting">Shizuku に接続中…</string>
+    <string name="srv_already_running">別の処理が実行中です（無視しました）</string>
+    <string name="srv_start_uid">TFY Root を開始（uid=%1$d）</string>
+    <string name="srv_device">デバイス：モデル=%1$s カーネル=%2$s</string>
+    <string name="srv_fatal_kernel">FATAL：カーネル \'%1$s\' は未対応です。%2$s が必要です</string>
+    <string name="srv_fatal_model">FATAL：モデル \'%1$s\' は Honor X8 TFY-LX3 と一致しません</string>
+    <string name="srv_initial_state">初期状態：SELinux=%1$s kernelsu=%2$s</string>
+    <string name="srv_state_enforcing">Enforcing</string>
+    <string name="srv_state_not_enforcing">Enforcing 以外</string>
+    <string name="srv_manager_detected">KernelSU Next マネージャーを検出（%1$s）。状態を更新するため終了します…</string>
+    <string name="srv_manager_not_open">KernelSU Next マネージャーは起動していません。Root 完了後に開きます。</string>
+    <string name="srv_already_rooted">この起動では KernelSU はすでに読み込まれています。操作は不要です。</string>
+    <string name="srv_manager_open_in_3s">KernelSU Next を 3 秒後に開きます…</string>
+    <string name="srv_cant_create_dir">%1$s を作成できませんでした</string>
+    <string name="srv_cant_copy">%1$s をコピーできませんでした：%2$s</string>
+    <string name="srv_preparing_binaries">%1$s にバイナリを準備中…</string>
+    <string name="srv_holder_cached">  holder x_census_hold4 は稼働中（pid=%1$s）。バイナリを保持します</string>
+    <string name="srv_reuse_xs">[1/3] この起動の診断結果 X/S を再利用（X=%1$s S=%2$s）</string>
+    <string name="srv_hold3_pid">  holder hold3 pid=%1$s</string>
+    <string name="srv_census_attempt">[1/3] KASLR 調査（%1$d/3 回目）…</string>
+    <string name="srv_no_hold_retry">  NO HOLD START。再試行します</string>
+    <string name="srv_census_xs">  X=%1$s S=%2$s</string>
+    <string name="srv_census_rejected">  調査結果を拒否（X=%1$s、S=%2$s）</string>
+    <string name="srv_fatal_census">FATAL：有効な調査結果（X/S）を取得できませんでした</string>
+    <string name="srv_reuse_roll">[2/3] 診断の roll を再利用：craft=%1$s vphys=%2$s pid=%3$s</string>
+    <string name="srv_searching_roll">[2/3] craft/V ページを検索中（roll）…</string>
+    <string name="srv_roll_no_hold">  roll %1$d NO HOLD START</string>
+    <string name="srv_good_roll">  GOOD roll %1$d：craft=%2$s vphys=%3$s pid=%4$s</string>
+    <string name="srv_roll_failed">  roll %1$d の試行に失敗</string>
+    <string name="srv_fatal_roll">FATAL：200 回試行しても GOOD roll が見つかりません</string>
+    <string name="srv_generating_profile">[3/3] プロファイルを生成し GhostLock を実行中…</string>
+    <string name="srv_invalid_profile">生成されたプロファイルが無効です</string>
+    <string name="srv_profile_validation_failed">プロファイルが検証（12/12）に失敗しました</string>
+    <string name="srv_profile_ok">  プロファイル %1$d バイト w1=%2$s w2=%3$s（12/12 OK）</string>
+    <string name="srv_diag_ok">診断 OK：調査、roll、プロファイルは有効です（exploit は未実行）</string>
+    <string name="srv_diag_values">  X=%1$s S=%2$s craft=%3$s vphys=%4$s</string>
+    <string name="srv_holder_kept">  Root で再利用するため holder x_census_hold4 を保持（pid=%1$s）</string>
+    <string name="srv_holder_missing_warn">  警告：holder を検出できません。Root で roll を再実行します</string>
+    <string name="srv_fatal_holder_dead">FATAL：holder x_census_hold4 が gate 前に終了しました</string>
+    <string name="srv_gate_timeout">  Gate がタイムアウトしました（120s）</string>
+    <string name="srv_final_state_ok">最終状態：Enforcing、kernelsu 読み込み済み、ksud=%1$s</string>
+    <string name="srv_ksud_ok">OK</string>
+    <string name="srv_ksud_review">要確認</string>
+    <string name="srv_root_ready">&gt;&gt;&gt; ROOT + KERNELSU NEXT 準備完了</string>
+    <string name="srv_final_failed">最終状態に到達しませんでした（Enforcing=%1$s kernelsu=%2$s ksud=%3$s）</string>
+    <string name="srv_check_logs">%1$s の .ghostlock_gate_run.log / .ghostlock_ksu.log を確認してください</string>
+    <string name="srv_error">エラー：%1$s：%2$s</string>
+    <string name="srv_cancelled">キャンセルしました</string>
+</resources>

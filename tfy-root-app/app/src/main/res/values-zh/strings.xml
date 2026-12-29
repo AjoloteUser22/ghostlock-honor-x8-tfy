@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TFY Root</string>
+    <string name="subtitle">GhostLock + KernelSU Next</string>
+    <string name="label_model">型号</string>
+    <string name="label_kernel">内核</string>
+    <string name="label_selinux">SELinux</string>
+    <string name="label_shizuku">Shizuku</string>
+    <string name="label_root">Root</string>
+    <string name="root_active_boot">本次启动已激活</string>
+    <string name="status_ready">已就绪</string>
+    <string name="status_no_permission">无权限</string>
+    <string name="status_stopped">已停止</string>
+    <string name="warning_unsupported_device">此设备与 Honor X8 TFY-LX3 / 内核 4.19.157-perf+ 不匹配。</string>
+    <string name="processing_keep_open">正在处理…请保持应用打开</string>
+    <string name="open_shizuku_wireless">打开 Shizuku 并通过无线调试启动</string>
+    <string name="reboot_hint">每次重启后：打开 Shizuku，启动服务，然后返回此应用。</string>
+    <string name="grant_shizuku_permission">授予 Shizuku 权限</string>
+    <string name="root_this_boot">为本次启动获取 Root</string>
+    <string name="rooted_title">本次启动已获取 Root</string>
+    <string name="rooted_message">KernelSU Next 已激活。下次重启前无需 Shizuku；手机重启后 Root 会失效。</string>
+    <string name="open_kernelsu_next">打开 KernelSU Next</string>
+    <string name="diagnostic_button">诊断</string>
+    <string name="version_footer">v%1$s TFY</string>
+    <string name="log_title">日志</string>
+    <string name="result_diag_ok">诊断成功：KASLR 探测、页面 roll 与配置均有效</string>
+    <string name="result_root_ok">Root 与 KernelSU Next 已就绪</string>
+    <string name="result_stopped_bad_device">已停止：设备不受支持或探测无效</string>
+    <string name="result_final_failed">进程已结束，但未达到 Enforcing + kernelsu</string>
+    <string name="result_shizuku_not_ready">Shizuku 尚未就绪</string>
+    <string name="result_service_not_connected">Shizuku UserService 未连接</string>
+    <string name="result_failed_code">进程失败（代码 %1$d）</string>
+    <string name="log_connecting_diag">诊断：正在连接 Shizuku…</string>
+    <string name="log_connecting">正在连接 Shizuku…</string>
+    <string name="srv_already_running">已有进程在运行（已忽略）</string>
+    <string name="srv_start_uid">正在启动 TFY Root（uid=%1$d）</string>
+    <string name="srv_device">设备：型号=%1$s 内核=%2$s</string>
+    <string name="srv_fatal_kernel">FATAL：不支持内核 \'%1$s\'；需要 %2$s</string>
+    <string name="srv_fatal_model">FATAL：型号 \'%1$s\' 与 Honor X8 TFY-LX3 不匹配</string>
+    <string name="srv_initial_state">初始状态：SELinux=%1$s kernelsu=%2$s</string>
+    <string name="srv_state_enforcing">Enforcing</string>
+    <string name="srv_state_not_enforcing">非 Enforcing</string>
+    <string name="srv_manager_detected">检测到 KernelSU Next 管理器（%1$s）；正在关闭以刷新其状态…</string>
+    <string name="srv_manager_not_open">KernelSU Next 管理器未打开；完成 root 后将打开它。</string>
+    <string name="srv_already_rooted">本次启动已加载 KernelSU；无需操作。</string>
+    <string name="srv_manager_open_in_3s">KernelSU Next 将在 3 秒后打开…</string>
+    <string name="srv_cant_create_dir">无法创建 %1$s</string>
+    <string name="srv_cant_copy">无法复制 %1$s：%2$s</string>
+    <string name="srv_preparing_binaries">正在准备二进制文件到 %1$s…</string>
+    <string name="srv_holder_cached">  holder x_census_hold4 仍存活（pid=%1$s）；保留其二进制文件</string>
+    <string name="srv_reuse_xs">[1/3] 复用本次启动诊断的 X/S（X=%1$s S=%2$s）</string>
+    <string name="srv_hold3_pid">  holder hold3 pid=%1$s</string>
+    <string name="srv_census_attempt">[1/3] KASLR 探测（第 %1$d/3 次）…</string>
+    <string name="srv_no_hold_retry">  NO HOLD START；正在重试</string>
+    <string name="srv_census_xs">  X=%1$s S=%2$s</string>
+    <string name="srv_census_rejected">  探测被拒绝（X=%1$s，S=%2$s）</string>
+    <string name="srv_fatal_census">FATAL：未获得有效的探测（X/S）</string>
+    <string name="srv_reuse_roll">[2/3] 复用诊断的 roll：craft=%1$s vphys=%2$s pid=%3$s</string>
+    <string name="srv_searching_roll">[2/3] 正在寻找 craft/V 页面（roll）…</string>
+    <string name="srv_roll_no_hold">  roll %1$d NO HOLD START</string>
+    <string name="srv_good_roll">  GOOD roll %1$d：craft=%2$s vphys=%3$s pid=%4$s</string>
+    <string name="srv_roll_failed">  roll %1$d 尝试失败</string>
+    <string name="srv_fatal_roll">FATAL：200 次尝试后仍无 GOOD roll</string>
+    <string name="srv_generating_profile">[3/3] 正在生成配置并运行 GhostLock…</string>
+    <string name="srv_invalid_profile">生成的配置无效</string>
+    <string name="srv_profile_validation_failed">配置未通过验证（12/12）</string>
+    <string name="srv_profile_ok">  配置 %1$d 字节 w1=%2$s w2=%3$s（12/12 通过）</string>
+    <string name="srv_diag_ok">诊断成功：探测、roll 与配置均有效（未执行 exploit）</string>
+    <string name="srv_diag_values">  X=%1$s S=%2$s craft=%3$s vphys=%4$s</string>
+    <string name="srv_holder_kept">  已保留 holder x_census_hold4 供 Root 复用（pid=%1$s）</string>
+    <string name="srv_holder_missing_warn">  警告：未检测到 holder；Root 将重新执行 roll</string>
+    <string name="srv_fatal_holder_dead">FATAL：holder x_census_hold4 在 gate 前终止</string>
+    <string name="srv_gate_timeout">  Gate 超时（120s）</string>
+    <string name="srv_final_state_ok">最终状态：Enforcing，kernelsu 已加载，ksud=%1$s</string>
+    <string name="srv_ksud_ok">正常</string>
+    <string name="srv_ksud_review">请检查</string>
+    <string name="srv_root_ready">&gt;&gt;&gt; ROOT + KERNELSU NEXT 已就绪</string>
+    <string name="srv_final_failed">未达到最终状态（Enforcing=%1$s kernelsu=%2$s ksud=%3$s）</string>
+    <string name="srv_check_logs">请检查 %1$s 中的 .ghostlock_gate_run.log / .ghostlock_ksu.log</string>
+    <string name="srv_error">错误：%1$s：%2$s</string>
+    <string name="srv_cancelled">已取消</string>
+</resources>

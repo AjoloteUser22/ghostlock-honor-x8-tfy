@@ -207,23 +207,23 @@ object TfyEngine {
     }
 
     fun buildProfile(template: ByteArray, slide: ULong, x: ULong, craft: ULong, vphys: ULong): ByteArray {
-        require(craft >= KERNEL_PHYS_LOAD && craft < (1uL shl 33) && craft % 0x1000uL == 0uL) { "craft fuera de rango" }
-        require(((craft shr 16) and 1uL) == 1uL) { "craft sin paridad impar" }
+        require(craft >= KERNEL_PHYS_LOAD && craft < (1uL shl 33) && craft % 0x1000uL == 0uL) { "craft out of range" }
+        require(((craft shr 16) and 1uL) == 1uL) { "craft parity bit is even" }
         val lkh = x - KERNEL_PHYS_LOAD
         val alias = (LINEAR_BASE + lkh + (vphys - KERNEL_PHYS_OFFSET)) and ULong.MAX_VALUE
-        require(vphys >= KERNEL_PHYS_LOAD && vphys < (1uL shl 33) && vphys % 0x1000uL == 0uL) { "vphys fuera de rango" }
+        require(vphys >= KERNEL_PHYS_LOAD && vphys < (1uL shl 33) && vphys % 0x1000uL == 0uL) { "vphys out of range" }
         require((alias and 0xFFFFuL) == 0uL) { "alias low16 != 0" }
-        require(((alias shr 24) and 1uL) == 1uL) { "alias byte3 par" }
-        require(alias >= 0xFFFFFF8000000000uL && alias < 0xFFFFFFFFC0000000uL) { "w1_restore_value_raw fuera de ventana" }
-        require(slide % 0x200000uL == 0uL && slide >= 0x1000000000uL && slide <= 0x2FFFE00000uL) { "S fuera de rango" }
+        require(((alias shr 24) and 1uL) == 1uL) { "alias byte3 is even" }
+        require(alias >= 0xFFFFFF8000000000uL && alias < 0xFFFFFFFFC0000000uL) { "w1_restore_value_raw outside kernel window" }
+        require(slide % 0x200000uL == 0uL && slide >= 0x1000000000uL && slide <= 0x2FFFE00000uL) { "S out of range" }
 
         val w1Target = (TEXT_LINK + slide + OFF_SELINUX_STATE) and ULong.MAX_VALUE
         val w2Cred = (TEXT_LINK + slide + OFF_INIT_CRED) and ULong.MAX_VALUE
         val postZero = (TEXT_LINK + slide + OFF_SIG_ENFORCE) and ULong.MAX_VALUE
         fun inKernelWindow(v: ULong) = v >= 0xFFFFFF8000000000uL && v < 0xFFFFFFFFC0000000uL
-        require(inKernelWindow(w1Target)) { "w1_target_raw fuera de ventana" }
-        require(inKernelWindow(w2Cred)) { "w2_cred_raw fuera de ventana" }
-        require(inKernelWindow(postZero)) { "w1_post_zero_target_raw fuera de ventana" }
+        require(inKernelWindow(w1Target)) { "w1_target_raw outside kernel window" }
+        require(inKernelWindow(w2Cred)) { "w2_cred_raw outside kernel window" }
+        require(inKernelWindow(postZero)) { "w1_post_zero_target_raw outside kernel window" }
 
         val values = mapOf(
             "kernel_phys_load" to KERNEL_PHYS_LOAD,
@@ -240,12 +240,12 @@ object TfyEngine {
     }
 
     private fun patchKernelSection(template: ByteArray, values: Map<String, ULong>): ByteArray {
-        require(template.size >= 16) { "template demasiado corto" }
+        require(template.size >= 16) { "template too short" }
         val out = template.copyOf()
         val buf = ByteBuffer.wrap(out).order(ByteOrder.LITTLE_ENDIAN)
         val magic = buf.int.toUInt()
-        require(magic == 0x0D000721u) { "magic GLK1 inválido" }
-        require(buf.short.toUShort() == 2.toUShort()) { "versión GLK1 no soportada" }
+        require(magic == 0x0D000721u) { "invalid GLK1 magic" }
+        require(buf.short.toUShort() == 2.toUShort()) { "unsupported GLK1 version" }
         buf.short // frontend
         buf.short // backend
         buf.short // middleware
@@ -276,7 +276,7 @@ object TfyEngine {
             }
         }
         val missing = values.keys - found
-        require(missing.isEmpty()) { "faltan campos en perfil plantilla: $missing" }
+        require(missing.isEmpty()) { "missing fields in template profile: $missing" }
         return out
     }
 

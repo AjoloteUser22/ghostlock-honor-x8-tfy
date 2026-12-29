@@ -63,7 +63,7 @@ class ShizukuRunner(private val context: Context) {
      * Binds our Shizuku UserService and runs the whole TFY flow inside it.
      * Callbacks are delivered on the main thread.
      */
-    fun runFlow(dryRun: Boolean = false, managerPackages: List<String> = emptyList(), onLog: (String) -> Unit, onComplete: (Int) -> Unit) {
+    fun runFlow(dryRun: Boolean = false, managerPackages: List<String> = emptyList(), languageTag: String = "en", onLog: (String) -> Unit, onComplete: (Int) -> Unit) {
         if (status() != Status.READY) {
             onComplete(-2)
             return
@@ -108,7 +108,7 @@ class ShizukuRunner(private val context: Context) {
                     }
                 }
                 runCatching {
-                    service.runTfyFlow(callback, dryRun, managerPackages.toTypedArray())
+                    service.runTfyFlow(callback, dryRun, managerPackages.toTypedArray(), languageTag)
                 }.onFailure { e ->
                     handler.post { onLog("Error iniciando UserService: ${e.message}") }
                     finish(-4)

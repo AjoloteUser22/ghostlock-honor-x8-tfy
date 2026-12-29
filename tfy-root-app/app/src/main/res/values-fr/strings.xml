@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TFY Root</string>
+    <string name="subtitle">GhostLock + KernelSU Next</string>
+    <string name="label_model">Modèle</string>
+    <string name="label_kernel">Noyau</string>
+    <string name="label_selinux">SELinux</string>
+    <string name="label_shizuku">Shizuku</string>
+    <string name="label_root">Root</string>
+    <string name="root_active_boot">Actif pour ce démarrage</string>
+    <string name="status_ready">Prêt</string>
+    <string name="status_no_permission">Sans autorisation</string>
+    <string name="status_stopped">Arrêté</string>
+    <string name="warning_unsupported_device">Cet appareil ne correspond pas au Honor X8 TFY-LX3 / noyau 4.19.157-perf+.</string>
+    <string name="processing_keep_open">Traitement en cours… gardez l\'application ouverte</string>
+    <string name="open_shizuku_wireless">Ouvrez Shizuku et démarrez-le via le débogage sans fil</string>
+    <string name="reboot_hint">Après chaque redémarrage : ouvrez Shizuku, démarrez le service, puis revenez dans cette application.</string>
+    <string name="grant_shizuku_permission">Autoriser Shizuku</string>
+    <string name="root_this_boot">Obtenir le root pour ce démarrage</string>
+    <string name="rooted_title">Root actif pour ce démarrage</string>
+    <string name="rooted_message">KernelSU Next est actif. Vous n\'avez pas besoin de Shizuku jusqu\'au prochain redémarrage ; le root est perdu au redémarrage du téléphone.</string>
+    <string name="open_kernelsu_next">Ouvrir KernelSU Next</string>
+    <string name="diagnostic_button">Diagnostic</string>
+    <string name="version_footer">v%1$s TFY</string>
+    <string name="log_title">Journal</string>
+    <string name="result_diag_ok">Diagnostic OK : énumération KASLR, roll et profil valides</string>
+    <string name="result_root_ok">Root + KernelSU Next prêts</string>
+    <string name="result_stopped_bad_device">Arrêté : appareil non pris en charge ou énumération invalide</string>
+    <string name="result_final_failed">Le processus est terminé mais Enforcing + kernelsu n\'a pas été atteint</string>
+    <string name="result_shizuku_not_ready">Shizuku n\'est pas prêt</string>
+    <string name="result_service_not_connected">Shizuku UserService ne s\'est pas connecté</string>
+    <string name="result_failed_code">Le processus a échoué (code %1$d)</string>
+    <string name="log_connecting_diag">Diagnostic : connexion à Shizuku…</string>
+    <string name="log_connecting">Connexion à Shizuku…</string>
+    <string name="srv_already_running">Un processus est déjà en cours (ignoré)</string>
+    <string name="srv_start_uid">Démarrage de TFY Root (uid=%1$d)</string>
+    <string name="srv_device">Appareil : modèle=%1$s noyau=%2$s</string>
+    <string name="srv_fatal_kernel">FATAL : le noyau \'%1$s\' n\'est pas pris en charge ; %2$s est requis</string>
+    <string name="srv_fatal_model">FATAL : le modèle \'%1$s\' ne correspond pas au Honor X8 TFY-LX3</string>
+    <string name="srv_initial_state">État initial : SELinux=%1$s kernelsu=%2$s</string>
+    <string name="srv_state_enforcing">Enforcing</string>
+    <string name="srv_state_not_enforcing">hors Enforcing</string>
+    <string name="srv_manager_detected">Gestionnaire KernelSU Next détecté (%1$s) ; fermeture pour actualiser son état…</string>
+    <string name="srv_manager_not_open">Le gestionnaire KernelSU Next n\'était pas ouvert ; il sera ouvert une fois le root terminé.</string>
+    <string name="srv_already_rooted">KernelSU est déjà chargé pour ce démarrage ; rien à faire.</string>
+    <string name="srv_manager_open_in_3s">KernelSU Next s\'ouvrira dans 3 s…</string>
+    <string name="srv_cant_create_dir">Impossible de créer %1$s</string>
+    <string name="srv_cant_copy">Impossible de copier %1$s : %2$s</string>
+    <string name="srv_preparing_binaries">Préparation des binaires dans %1$s…</string>
+    <string name="srv_holder_cached">  holder x_census_hold4 actif (pid=%1$s) ; binaire conservé</string>
+    <string name="srv_reuse_xs">[1/3] Réutilisation des X/S du diagnostic pour ce démarrage (X=%1$s S=%2$s)</string>
+    <string name="srv_hold3_pid">  holder hold3 pid=%1$s</string>
+    <string name="srv_census_attempt">[1/3] Énumération KASLR (tentative %1$d/3)…</string>
+    <string name="srv_no_hold_retry">  NO HOLD START ; nouvelle tentative</string>
+    <string name="srv_census_xs">  X=%1$s S=%2$s</string>
+    <string name="srv_census_rejected">  Énumération rejetée (X=%1$s, S=%2$s)</string>
+    <string name="srv_fatal_census">FATAL : aucune énumération valide (X/S) obtenue</string>
+    <string name="srv_reuse_roll">[2/3] Réutilisation du roll du diagnostic : craft=%1$s vphys=%2$s pid=%3$s</string>
+    <string name="srv_searching_roll">[2/3] Recherche d\'une page craft/V (roll)…</string>
+    <string name="srv_roll_no_hold">  roll %1$d NO HOLD START</string>
+    <string name="srv_good_roll">  GOOD roll %1$d : craft=%2$s vphys=%3$s pid=%4$s</string>
+    <string name="srv_roll_failed">  échec de la tentative roll %1$d</string>
+    <string name="srv_fatal_roll">FATAL : aucun GOOD roll après 200 tentatives</string>
+    <string name="srv_generating_profile">[3/3] Génération du profil et exécution de GhostLock…</string>
+    <string name="srv_invalid_profile">Le profil généré est invalide</string>
+    <string name="srv_profile_validation_failed">Le profil n\'a pas passé la validation (12/12)</string>
+    <string name="srv_profile_ok">  profil %1$d octets w1=%2$s w2=%3$s (12/12 OK)</string>
+    <string name="srv_diag_ok">DIAGNOSTIC OK : énumération, roll et profil valides (exploit non exécuté)</string>
+    <string name="srv_diag_values">  X=%1$s S=%2$s craft=%3$s vphys=%4$s</string>
+    <string name="srv_holder_kept">  holder x_census_hold4 conservé pour réutilisation dans Root (pid=%1$s)</string>
+    <string name="srv_holder_missing_warn">  AVERTISSEMENT : holder introuvable ; Root refera le roll</string>
+    <string name="srv_fatal_holder_dead">FATAL : le holder x_census_hold4 est mort avant le gate</string>
+    <string name="srv_gate_timeout">  Délai du gate dépassé (120s)</string>
+    <string name="srv_final_state_ok">État final : Enforcing, kernelsu chargé, ksud=%1$s</string>
+    <string name="srv_ksud_ok">OK</string>
+    <string name="srv_ksud_review">à vérifier</string>
+    <string name="srv_root_ready">&gt;&gt;&gt; ROOT + KERNELSU NEXT PRÊTS</string>
+    <string name="srv_final_failed">État final non atteint (Enforcing=%1$s kernelsu=%2$s ksud=%3$s)</string>
+    <string name="srv_check_logs">Vérifiez .ghostlock_gate_run.log / .ghostlock_ksu.log dans %1$s</string>
+    <string name="srv_error">ERREUR : %1$s : %2$s</string>
+    <string name="srv_cancelled">Annulé</string>
+</resources>

@@ -84,9 +84,12 @@ Expressive UI that runs the whole root flow on the phone through Shizuku:
    (`com.rifsxd.ksunext`) and the Spoofed build (label `KernelSU-Next`, random
    package name); Spoofed is preferred if both are installed.
 
-The app bundles/copies at build time the binaries from `artifacts/` and
-`data/`, runs the same census → slide → roll → GLK1 profile → GhostLock →
-`ksud late-load` → Enforcing chain, and shows progress/logs in the UI. Once
+The app UI and service logs are localized in English, Portuguese, Chinese,
+Japanese, Korean and French, following the device/app language and falling back
+to English for unsupported locales. The app bundles/copies at build time the
+binaries from `artifacts/` and `data/`, runs the same census → slide → roll →
+GLK1 profile → GhostLock → `ksud late-load` → Enforcing chain, and shows
+progress/logs in the UI. Once
 root is reached it remembers **Rooteado en este boot** (keyed to the kernel
 `boot_id`) even if Shizuku is closed; the flag is cleared automatically after
 a reboot. The app

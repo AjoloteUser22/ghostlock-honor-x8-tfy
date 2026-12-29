@@ -88,9 +88,12 @@ de Shizuku:
    `KernelSU-Next`, paquete aleatorio); si ambos están instalados prefiere
    Spoofed.
 
-La app copia en tiempo de compilación los binarios de `artifacts/` y `data/`,
-ejecuta la misma cadena censo → slide → roll → perfil GLK1 → GhostLock →
-`ksud late-load` → Enforcing y muestra el progreso/logs en la interfaz. Al
+La interfaz y los logs del servicio están traducidos a inglés, portugués,
+chino, japonés, coreano y francés, siguiendo el idioma del dispositivo/aplicación
+y usando inglés como fallback para idiomas no soportados. La app copia en
+tiempo de compilación los binarios de `artifacts/` y `data/`, ejecuta la misma
+cadena censo → slide → roll → perfil GLK1 → GhostLock → `ksud late-load` →
+Enforcing y muestra el progreso/logs en la interfaz. Al
 alcanzar root recuerda **Rooteado en este boot** (ligado al `boot_id` del
 kernel) aunque Shizuku esté cerrado; la marca se limpia automáticamente al
 reiniciar el teléfono. El

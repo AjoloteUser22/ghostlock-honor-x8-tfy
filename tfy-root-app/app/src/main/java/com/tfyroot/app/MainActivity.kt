@@ -61,6 +61,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -200,10 +201,12 @@ class MainActivity : ComponentActivity() {
         resultText = null
         logs.clear()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        logs.add(if (dryRun) "Diagnóstico: conectando con Shizuku..." else "Conectando con Shizuku...")
+        logs.add(getString(if (dryRun) R.string.log_connecting_diag else R.string.log_connecting))
+        val languageTag = resources.configuration.locales[0].toLanguageTag()
         shizuku.runFlow(
             dryRun = dryRun,
             managerPackages = managerPackages,
+            languageTag = languageTag,
             onLog = { line -> logs.add(line) },
             onComplete = { code ->
                 running = false
@@ -216,13 +219,13 @@ class MainActivity : ComponentActivity() {
                     Handler(Looper.getMainLooper()).postDelayed({ openKernelSU() }, 3000L)
                 }
                 resultText = when {
-                    dryRun && code == 0 -> "Diagnóstico OK: censo, roll y perfil válidos"
-                    code == 0 -> "Root + KernelSU Next listos"
-                    code == 9 -> "Proceso detenido: dispositivo o censo no válidos"
-                    code == 4 -> "El proceso terminó pero no se alcanzó Enforcing + kernelsu"
-                    code == -2 -> "Shizuku no está listo"
-                    code == -3 -> "Shizuku UserService no conectó"
-                    else -> "El proceso falló (código $code)"
+                    dryRun && code == 0 -> getString(R.string.result_diag_ok)
+                    code == 0 -> getString(R.string.result_root_ok)
+                    code == 9 -> getString(R.string.result_stopped_bad_device)
+                    code == 4 -> getString(R.string.result_final_failed)
+                    code == -2 -> getString(R.string.result_shizuku_not_ready)
+                    code == -3 -> getString(R.string.result_service_not_connected)
+                    else -> getString(R.string.result_failed_code, code)
                 }
                 refreshShizuku()
             },
@@ -331,9 +334,9 @@ private fun TfyScreen(
             }
             Spacer(Modifier.width(14.dp))
             Column {
-                Text("TFY Root", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Text(
-                    "GhostLock + KernelSU Next",
+                    stringResource(R.string.subtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -346,18 +349,18 @@ private fun TfyScreen(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)),
         ) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                InfoRow("Modelo", model, compatible)
-                InfoRow("Kernel", kernel, kernel == TfyEngine.KERNEL_RELEASE)
+                InfoRow(stringResource(R.string.label_model), model, compatible)
+                InfoRow(stringResource(R.string.label_kernel), kernel, kernel == TfyEngine.KERNEL_RELEASE)
                 if (rooted) {
-                    InfoRow("Root", "Activo en este boot", true)
+                    InfoRow(stringResource(R.string.label_root), stringResource(R.string.root_active_boot), true)
                 } else {
-                    InfoRow("SELinux", selinux, selinux == "Enforcing")
+                    InfoRow(stringResource(R.string.label_selinux), selinux, selinux == "Enforcing")
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Shizuku", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.label_shizuku), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                         val (label, ok) = when (status) {
-                            ShizukuRunner.Status.READY -> "Listo" to true
-                            ShizukuRunner.Status.PERMISSION_REQUIRED -> "Sin permiso" to false
-                            ShizukuRunner.Status.NOT_RUNNING -> "Detenido" to false
+                            ShizukuRunner.Status.READY -> stringResource(R.string.status_ready) to true
+                            ShizukuRunner.Status.PERMISSION_REQUIRED -> stringResource(R.string.status_no_permission) to false
+                            ShizukuRunner.Status.NOT_RUNNING -> stringResource(R.string.status_stopped) to false
                         }
                         Text(
                             label,
@@ -370,7 +373,7 @@ private fun TfyScreen(
         }
 
         if (!compatible) {
-            WarningCard("Este dispositivo no coincide con Honor X8 TFY-LX3 / kernel 4.19.157-perf+.")
+            WarningCard(stringResource(R.string.warning_unsupported_device))
         }
 
         when {
@@ -390,13 +393,13 @@ private fun TfyScreen(
                             )
                             Spacer(Modifier.width(10.dp))
                             Text(
-                                "Rooteado en este boot",
+                                stringResource(R.string.rooted_title),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                             )
                         }
                         Text(
-                            "KernelSU Next está activo. No necesitas Shizuku hasta el próximo reinicio; el root se pierde al reiniciar el teléfono.",
+                            stringResource(R.string.rooted_message),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -409,7 +412,7 @@ private fun TfyScreen(
                 ) {
                     Icon(Icons.AutoMirrored.Rounded.OpenInNew, null)
                     Spacer(Modifier.width(10.dp))
-                    Text("Abrir KernelSU Next", fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.open_kernelsu_next), fontWeight = FontWeight.SemiBold)
                 }
             }
 
@@ -429,7 +432,7 @@ private fun TfyScreen(
                     )
                     Spacer(Modifier.width(14.dp))
                     Text(
-                        "Procesando... mantén la app abierta",
+                        stringResource(R.string.processing_keep_open),
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                         fontWeight = FontWeight.SemiBold,
                     )
@@ -444,10 +447,10 @@ private fun TfyScreen(
                 ) {
                     Icon(Icons.AutoMirrored.Rounded.OpenInNew, null)
                     Spacer(Modifier.width(10.dp))
-                    Text("Abrir Shizuku y activarlo por Wireless debugging", fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.open_shizuku_wireless), fontWeight = FontWeight.SemiBold)
                 }
                 Text(
-                    "Tras cada reinicio: abre Shizuku, inicia el servicio y vuelve a esta app.",
+                    stringResource(R.string.reboot_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -461,7 +464,7 @@ private fun TfyScreen(
                 ) {
                     Icon(Icons.Rounded.Lock, null)
                     Spacer(Modifier.width(10.dp))
-                    Text("Conceder permiso a Shizuku", fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.grant_shizuku_permission), fontWeight = FontWeight.SemiBold)
                 }
             }
 
@@ -478,7 +481,7 @@ private fun TfyScreen(
                 ) {
                     Icon(Icons.Rounded.PlayArrow, null, modifier = Modifier.size(30.dp))
                     Spacer(Modifier.width(10.dp))
-                    Text("Rootear este boot", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.root_this_boot), fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -511,7 +514,7 @@ private fun TfyScreen(
             ) {
                 Column(Modifier.padding(14.dp)) {
                     Text(
-                        "Registro",
+                        stringResource(R.string.log_title),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -541,13 +544,13 @@ private fun TfyScreen(
                 onClick = {},
                 enabled = false,
                 shape = RoundedCornerShape(20.dp),
-            ) { Text("v${BuildConfig.VERSION_NAME} TFY") }
+            ) { Text(stringResource(R.string.version_footer, BuildConfig.VERSION_NAME)) }
             if (!rooted) {
                 OutlinedButton(
                     onClick = onOpenShizuku,
                     shape = RoundedCornerShape(20.dp),
                 ) {
-                    Text("Shizuku")
+                    Text(stringResource(R.string.label_shizuku))
                 }
                 if (BuildConfig.DEBUG) {
                     OutlinedButton(
@@ -555,7 +558,7 @@ private fun TfyScreen(
                         enabled = status == ShizukuRunner.Status.READY && !running,
                         shape = RoundedCornerShape(20.dp),
                     ) {
-                        Text("Diagnóstico")
+                        Text(stringResource(R.string.diagnostic_button))
                     }
                 }
             }

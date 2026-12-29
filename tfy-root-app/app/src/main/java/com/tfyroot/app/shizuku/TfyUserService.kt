@@ -1,6 +1,9 @@
 package com.tfyroot.app.shizuku
 
 import android.content.Context
+import android.content.res.Configuration
+import java.util.Locale
+import com.tfyroot.app.R
 import com.tfyroot.app.TfyEngine
 import java.io.File
 import java.security.SecureRandom
@@ -24,6 +27,17 @@ class TfyUserService(private val context: Context) : ITfyUserService.Stub() {
     private val devGl = File("/data/local/tmp/gl-home")
     private val tmpDir = File("/data/local/tmp")
     private val cacheFile = File(devGl, "tfy-session-cache.txt")
+    @Volatile private var resCtx: Context = context
+
+    /** Match the app's current locale so service logs use the selected language. */
+    private fun localizedContext(languageTag: String): Context {
+        return runCatching {
+            val locale = Locale.forLanguageTag(languageTag.ifBlank { "en" })
+            val config = Configuration(context.resources.configuration)
+            config.setLocale(locale)
+            context.createConfigurationContext(config)
+        }.getOrDefault(context)
+    }
 
     override fun destroy() {
         cancelled = true
@@ -33,18 +47,19 @@ class TfyUserService(private val context: Context) : ITfyUserService.Stub() {
         cancelled = true
     }
 
-    override fun runTfyFlow(callback: ITfyCallback, dryRun: Boolean, managerPackages: Array<String>) {
+    override fun runTfyFlow(callback: ITfyCallback, dryRun: Boolean, managerPackages: Array<String>, languageTag: String) {
         if (!running.compareAndSet(false, true)) {
             // Duplicate binding callback while this service is already running:
             // log it but do not complete, otherwise the active flow's UI binding
             // could be finished prematurely.
-            safeLog(callback, "Ya hay un proceso en ejecución (ignorado)")
+            safeLog(callback, s(R.string.srv_already_running))
             return
         }
         cancelled = false
+        resCtx = localizedContext(languageTag)
         val managers = managerPackages.toList()
         Thread({ runCatching { flow(callback, dryRun, managers) }.onFailure { e ->
-            safeLog(callback, "ERROR: ${e.javaClass.simpleName}: ${e.message}")
+            safeLog(callback, s(R.string.srv_error, e.javaClass.simpleName, e.message ?: ""))
             safeComplete(callback, 1)
         } }, "tfy-root-flow").start()
     }
@@ -60,6 +75,9 @@ class TfyUserService(private val context: Context) : ITfyUserService.Stub() {
     private fun log(cb: ITfyCallback, line: String) {
         safeLog(cb, line)
     }
+
+    private fun s(id: Int, vararg args: Any): String =
+        if (args.isEmpty()) resCtx.getString(id) else resCtx.getString(id, *args)
 
     private data class CmdResult(val code: Int, val out: String)
 
@@ -92,18 +110,27 @@ class TfyUserService(private val context: Context) : ITfyUserService.Stub() {
     private fun copyAsset(assetName: String, dest: File, mode: String) {
         var lastError: Throwable? = null
         for (attempt in 1..12) {
+            val tmp = File(dest.parentFile, ".${dest.name}.tmp")
             try {
+                // Write to a temp file and rename over the destination so a
+                // currently running executable (holder / ghostlock-select) does
+                // not cause ETXTBSY.
                 context.assets.open("tfy/$assetName").use { input ->
-                    dest.outputStream().use { output -> input.copyTo(output) }
+                    tmp.outputStream().use { output -> input.copyTo(output) }
                 }
-                sh("chmod $mode '${dest.absolutePath}'")
+                sh("chmod $mode '${tmp.absolutePath}'")
+                if (!tmp.renameTo(dest)) {
+                    dest.delete()
+                    if (!tmp.renameTo(dest)) throw IllegalStateException("rename failed")
+                }
                 if (dest.isFile && dest.length() > 0) return
             } catch (t: Throwable) {
                 lastError = t
+                runCatching { tmp.delete() }
             }
             Thread.sleep(250)
         }
-        throw IllegalStateException("No se pudo copiar $assetName: ${lastError?.message}", lastError)
+        throw IllegalStateException(s(R.string.srv_cant_copy, assetName, lastError?.message ?: ""), lastError)
     }
 
     private fun readText(f: File): String = runCatching { f.readText() }.getOrDefault("")
@@ -247,20 +274,21 @@ class TfyUserService(private val context: Context) : ITfyUserService.Stub() {
         var hold: Process? = null
         var holdPid: Long? = null
         try {
-            log(cb, "Iniciando TFY Root (uid=${android.os.Process.myUid()})")
+            log(cb, s(R.string.srv_start_uid, android.os.Process.myUid()))
             val model = sh("getprop ro.product.model").out.trim()
             val kernel = sh("uname -r").out.trim()
-            log(cb, "Dispositivo: model=$model kernel=$kernel")
+            log(cb, s(R.string.srv_device, model, kernel))
             if (kernel != TfyEngine.KERNEL_RELEASE) {
-                log(cb, "FATAL: kernel '$kernel' no soportado; se requiere ${TfyEngine.KERNEL_RELEASE}")
+                log(cb, s(R.string.srv_fatal_kernel, kernel, TfyEngine.KERNEL_RELEASE))
                 safeComplete(cb, 9); return
             }
             if (!model.contains(TfyEngine.MODEL) && !model.contains("TFY-L33CQ")) {
-                log(cb, "FATAL: modelo '$model' no coincide con Honor X8 TFY-LX3")
+                log(cb, s(R.string.srv_fatal_model, model))
                 safeComplete(cb, 9); return
             }
             val (enforcing, ksuLoaded, _) = statusSnapshot()
-            log(cb, "Estado inicial: SELinux=${if (enforcing) "Enforcing" else "no-Enforcing"} kernelsu=$ksuLoaded")
+            val enfLabel = s(if (enforcing) R.string.srv_state_enforcing else R.string.srv_state_not_enforcing)
+            log(cb, s(R.string.srv_initial_state, enfLabel, ksuLoaded.toString()))
 
             // The KernelSU manager caches an "unsupported" state if it was open
             // before the module was loaded. Close it before the flow and let the
@@ -268,31 +296,33 @@ class TfyUserService(private val context: Context) : ITfyUserService.Stub() {
             if (!dryRun) {
                 val running = runningManager(managerPackages)
                 if (running != null) {
-                    log(cb, "KernelSU Next manager detectado ($running); cerrándolo para refrescar su estado...")
+                    log(cb, s(R.string.srv_manager_detected, running))
                     forceStopManagers(managerPackages)
                     Thread.sleep(500)
                 } else {
-                    log(cb, "KernelSU Next manager no estaba abierto; se abrirá al completar el root.")
+                    log(cb, s(R.string.srv_manager_not_open))
                 }
             }
 
             if (enforcing && ksuLoaded && !dryRun) {
-                log(cb, "KernelSU ya está cargado en este boot; nada que hacer.")
+                log(cb, s(R.string.srv_already_rooted))
+                killHolders()
+                clearCache()
                 forceStopManagers(managerPackages)
-                log(cb, "KernelSU Next se abrirá en 3 s...")
+                log(cb, s(R.string.srv_manager_open_in_3s))
                 safeComplete(cb, 0); return
             }
 
             // Prepare tools and assets
-            if (!devGl.isDirectory && !devGl.mkdirs()) throw IllegalStateException("No se pudo crear ${devGl.absolutePath}")
+            if (!devGl.isDirectory && !devGl.mkdirs()) throw IllegalStateException(s(R.string.srv_cant_create_dir, devGl.absolutePath))
             sh("chmod 777 '${devGl.absolutePath}'")
             val cache = readCache()
             val livePid = liveHolderPid()
-            log(cb, "Preparando binarios en ${devGl.absolutePath}...")
+            log(cb, s(R.string.srv_preparing_binaries, devGl.absolutePath))
             copyAsset("ghostlock-select", File(devGl, "ghostlock-select"), "755")
             copyAsset("x_census_hold3", File(devGl, "x_census_hold3"), "755")
             if (livePid != null || cache?.holderPid != null) {
-                log(cb, "  holder x_census_hold4 vivo (pid=${livePid ?: cache?.holderPid}); conservando su binario")
+                log(cb, s(R.string.srv_holder_cached, (livePid ?: cache?.holderPid).toString()))
             } else {
                 copyAsset("x_census_hold4", File(devGl, "x_census_hold4"), "755")
             }
@@ -303,21 +333,21 @@ class TfyUserService(private val context: Context) : ITfyUserService.Stub() {
             val cen: TfyEngine.CensusResult
             if (cache?.x != null && cache.slide != null) {
                 cen = TfyEngine.CensusResult(cache.x, cache.slide, 0uL)
-                log(cb, "[1/3] Reutilizando X/S del diagnóstico para este boot (X=${cen.x.toString(16)} S=${cen.slide.toString(16)})")
+                log(cb, s(R.string.srv_reuse_xs, cen.x.toString(16), cen.slide.toString(16)))
             } else {
                 var census: TfyEngine.CensusResult? = null
                 for (attempt in 1..3) {
-                    if (cancelled) throw IllegalStateException("Cancelado")
-                    log(cb, "[1/3] Censo KASLR (intento $attempt/3)...")
+                    if (cancelled) throw IllegalStateException(s(R.string.srv_cancelled))
+                    log(cb, s(R.string.srv_census_attempt, attempt))
                     killHolders()
                     Thread.sleep(800)
                     prepareRandomFiles()
                     val (p, logFile) = startHolder("x_census_hold3", "x-census-census.log", mapOf("HOLD_SEC" to "1800"))
                     hold = p
-                    log(cb, "  holder hold3 pid=${pgrep("x_census_hold3")}")
+                    log(cb, s(R.string.srv_hold3_pid, pgrep("x_census_hold3")))
                     val started = waitForLog(logFile, "# HOLD start", 170_000, p)
                     if (!started) {
-                        log(cb, "  NO HOLD START; reintentando")
+                        log(cb, s(R.string.srv_no_hold_retry))
                         p.destroy(); hold = null; Thread.sleep(1000); continue
                     }
                     val text = readText(logFile)
@@ -328,18 +358,18 @@ class TfyUserService(private val context: Context) : ITfyUserService.Stub() {
                     if (res != null) {
                         census = res
                         writeCache(res.x, res.slide)
-                        log(cb, "  X=${res.x.toString(16)} S=${res.slide.toString(16)}")
+                        log(cb, s(R.string.srv_census_xs, res.x.toString(16), res.slide.toString(16)))
                         break
                     } else {
                         val x = TfyEngine.analyzeX(text)
-                        val s = TfyEngine.solveSlide(text)
-                        log(cb, "  Censo rechazado (X=${x?.toString(16) ?: "?"}, S=${s?.toString(16) ?: "?"})")
+                        val slideSolved = TfyEngine.solveSlide(text)
+                        log(cb, s(R.string.srv_census_rejected, x?.toString(16) ?: "?", slideSolved?.toString(16) ?: "?"))
                     }
                     Thread.sleep(800)
                 }
                 val c = census
                 if (c == null) {
-                    log(cb, "FATAL: no se obtuvo censo válido (X/S)")
+                    log(cb, s(R.string.srv_fatal_census))
                     safeComplete(cb, 9); return
                 }
                 cen = c
@@ -350,12 +380,12 @@ class TfyUserService(private val context: Context) : ITfyUserService.Stub() {
             if (cache?.craft != null && cache.vphys != null && cache.holderPid != null && holderAlive(cache.holderPid)) {
                 roll = TfyEngine.RollResult(cache.craft, cache.vphys)
                 holdPid = cache.holderPid
-                log(cb, "[2/3] Reutilizando roll del diagnóstico: craft=${roll.craft.toString(16)} vphys=${roll.vphys.toString(16)} pid=$holdPid")
+                log(cb, s(R.string.srv_reuse_roll, roll.craft.toString(16), roll.vphys.toString(16), holdPid.toString()))
             } else {
-                log(cb, "[2/3] Buscando craft/V page (roll)...")
+                log(cb, s(R.string.srv_searching_roll))
                 var found: TfyEngine.RollResult? = null
                 for (idx in 1..200) {
-                    if (cancelled) throw IllegalStateException("Cancelado")
+                    if (cancelled) throw IllegalStateException(s(R.string.srv_cancelled))
                     killHolders()
                     Thread.sleep(400)
                     prepareRandomFiles()
@@ -366,7 +396,7 @@ class TfyUserService(private val context: Context) : ITfyUserService.Stub() {
                     hold = p
                     val started = waitForLog(logFile, "# HOLD start", 25_000, p)
                     if (!started) {
-                        log(cb, "  roll $idx NO HOLD START")
+                        log(cb, s(R.string.srv_roll_no_hold, idx))
                         p.destroy(); hold = null; continue
                     }
                     val text = readText(logFile)
@@ -375,16 +405,16 @@ class TfyUserService(private val context: Context) : ITfyUserService.Stub() {
                         found = res
                         holdPid = pgrep("x_census_hold4").toLongOrNull()
                         writeCache(cen.x, cen.slide, res.craft, res.vphys, holdPid)
-                        log(cb, "  GOOD roll $idx: craft=${res.craft.toString(16)} vphys=${res.vphys.toString(16)} pid=$holdPid")
+                        log(cb, s(R.string.srv_good_roll, idx, res.craft.toString(16), res.vphys.toString(16), holdPid.toString()))
                         break
                     } else {
-                        if (idx <= 5 || idx % 10 == 0) log(cb, "  roll $idx intento fallido")
+                        if (idx <= 5 || idx % 10 == 0) log(cb, s(R.string.srv_roll_failed, idx))
                         p.destroy(); hold = null
                     }
                 }
                 val f = found
                 if (f == null) {
-                    log(cb, "FATAL: no GOOD roll tras 200 intentos")
+                    log(cb, s(R.string.srv_fatal_roll))
                     killHolders(); clearCache()
                     safeComplete(cb, 9); return
                 }
@@ -392,34 +422,34 @@ class TfyUserService(private val context: Context) : ITfyUserService.Stub() {
             }
 
             // --- Phase 3: profile + GhostLock + late-load ---
-            log(cb, "[3/3] Generando perfil y ejecutando GhostLock...")
+            log(cb, s(R.string.srv_generating_profile))
             val template = readAsset("tfy/tfy-profile-template.bin")
             val profile = TfyEngine.buildProfile(template, cen.slide, cen.x, roll.craft, roll.vphys)
             val checkW1 = TfyEngine.readKernelU64(profile, "w1_target_raw")
             val checkW2 = TfyEngine.readKernelU64(profile, "w2_cred_raw")
-            if (checkW1 == null || checkW2 == null) throw IllegalStateException("Perfil generado inválido")
+            if (checkW1 == null || checkW2 == null) throw IllegalStateException(s(R.string.srv_invalid_profile))
             if (!TfyEngine.validateProfile(profile, checkW1, checkW2)) {
-                throw IllegalStateException("Perfil no supera la validación (12/12)")
+                throw IllegalStateException(s(R.string.srv_profile_validation_failed))
             }
             val profileFile = File(devGl, "tfy-profile-select.bin")
             profileFile.writeBytes(profile)
             sh("chmod 644 '${profileFile.absolutePath}'")
-            log(cb, "  perfil ${profile.size} bytes w1=${checkW1.toString(16)} w2=${checkW2.toString(16)} (12/12 OK)")
+            log(cb, s(R.string.srv_profile_ok, profile.size, checkW1.toString(16), checkW2.toString(16)))
 
             if (dryRun) {
                 val pid = holdPid ?: liveHolderPid()
-                log(cb, "DIAGNÓSTICO OK: censo, roll y perfil válidos (sin ejecutar exploit)")
-                log(cb, "  X=${cen.x.toString(16)} S=${cen.slide.toString(16)} craft=${roll.craft.toString(16)} vphys=${roll.vphys.toString(16)}")
+                log(cb, s(R.string.srv_diag_ok))
+                log(cb, s(R.string.srv_diag_values, cen.x.toString(16), cen.slide.toString(16), roll.craft.toString(16), roll.vphys.toString(16)))
                 if (pid != null && holderAlive(pid)) {
                     writeCache(cen.x, cen.slide, roll.craft, roll.vphys, pid)
-                    log(cb, "  holder x_census_hold4 conservado para reutilizar en Rootear (pid=$pid)")
+                    log(cb, s(R.string.srv_holder_kept, pid.toString()))
                 } else {
-                    log(cb, "  AVISO: holder no detectable; Rootear repetirá el roll")
+                    log(cb, s(R.string.srv_holder_missing_warn))
                 }
                 safeComplete(cb, 0); return
             }
             if (holdPid == null || !holderAlive(holdPid)) {
-                log(cb, "FATAL: holder x_census_hold4 murió antes del gate")
+                log(cb, s(R.string.srv_fatal_holder_dead))
                 clearCache()
                 safeComplete(cb, 9); return
             }
@@ -441,7 +471,7 @@ class TfyUserService(private val context: Context) : ITfyUserService.Stub() {
             val finished = gate.waitFor(120, TimeUnit.SECONDS)
             if (!finished) {
                 gate.destroy()
-                log(cb, "  Gate timeout (120s)")
+                log(cb, s(R.string.srv_gate_timeout))
             }
             val gateTail = readText(gateLog).lines().takeLast(12)
             gateTail.forEach { if (it.isNotBlank()) log(cb, "  gate| $it") }
@@ -452,13 +482,13 @@ class TfyUserService(private val context: Context) : ITfyUserService.Stub() {
             var success = false
             val deadline = System.currentTimeMillis() + 100_000
             while (System.currentTimeMillis() < deadline) {
-                if (cancelled) throw IllegalStateException("Cancelado")
+                if (cancelled) throw IllegalStateException(s(R.string.srv_cancelled))
                 val (enf, ksu, _) = statusSnapshot()
                 if (enf && ksu) {
                     success = true
                     val ksudOk = rootScriptLog.contains("ksud_installed=yes") ||
                         File("/data/adb/ksud").canExecute()
-                    log(cb, "Estado final: Enforcing, kernelsu cargado, ksud=${if (ksudOk) "ok" else "revisar"}")
+                    log(cb, s(R.string.srv_final_state_ok, s(if (ksudOk) R.string.srv_ksud_ok else R.string.srv_ksud_review)))
                     break
                 }
                 Thread.sleep(1000)
@@ -467,19 +497,19 @@ class TfyUserService(private val context: Context) : ITfyUserService.Stub() {
             if (success) {
                 clearCache()
                 forceStopManagers(managerPackages)
-                log(cb, "KernelSU Next se abrirá en 3 s...")
-                log(cb, ">>> ROOT + KERNELSU NEXT LISTOS")
+                log(cb, s(R.string.srv_manager_open_in_3s))
+                log(cb, s(R.string.srv_root_ready))
                 exitCode = 0
             } else {
                 clearCache()
                 val (enf, ksu, ksud) = statusSnapshot()
-                log(cb, "No se alcanzó el estado final (Enforcing=$enf kernelsu=$ksu ksud=$ksud)")
-                log(cb, "Revisa .ghostlock_gate_run.log / .ghostlock_ksu.log en ${devGl.absolutePath}")
+                log(cb, s(R.string.srv_final_failed, enf.toString(), ksu.toString(), ksud.toString()))
+                log(cb, s(R.string.srv_check_logs, devGl.absolutePath))
                 exitCode = 4
             }
             safeComplete(cb, exitCode)
         } catch (t: Throwable) {
-            log(cb, "ERROR: ${t.javaClass.simpleName}: ${t.message}")
+            log(cb, s(R.string.srv_error, t.javaClass.simpleName, t.message ?: ""))
             killHolders()
             clearCache()
             safeComplete(cb, 1)
