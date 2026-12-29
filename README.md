@@ -85,6 +85,8 @@ module itself only stores source, the tiny static profile template and the
 Gradle wrapper; binary assets are pulled from the parent repository during the
 build.
 
+A debug-signed APK is attached to the [`app-v0.1.0`](../../releases/tag/app-v0.1.0) release.
+
 Build and install:
 
 ```bash

@@ -87,6 +87,8 @@ ejecuta la misma cadena censo → slide → roll → perfil GLK1 → GhostLock �
 módulo de la app solo guarda el código, la plantilla de perfil estática y el
 wrapper de Gradle; los binarios se toman del repositorio padre al compilar.
 
+Hay un APK firmado en debug en el release [`app-v0.1.0`](../../releases/tag/app-v0.1.0).
+
 Compilar e instalar:
 
 ```bash
