@@ -175,7 +175,14 @@ La app `tfy-root-app/` replica este runbook desde el teléfono usando Shizuku
    `/data/local/tmp/gl-home/tfy-session-cache.txt`; el siguiente **Rootear**
    del mismo boot lo reutiliza si el holder sigue vivo (ligado a `boot_id`).
    El manager KernelSU Next se cierra antes y después del root y la app abre
-   una instancia nueva 3 s después de completar.
+   una instancia nueva 3 s después de completar. La app detecta tanto el
+   manager Main (`com.rifsxd.ksunext`) como el Spoofed (etiqueta
+   `KernelSU-Next`, paquete aleatorio).
+
+   Nota de versiones: el manager 3.4.2 normal funciona con el módulo TFY
+   3.4.0 (muestra Working + aviso "Kernel update required"); el APK 3.4.2
+   Spoofed muestra "Unsupported / Not integrated" con el módulo TFY 3.4.0
+   actual, así que no debe instalarse hasta adaptar el módulo.
 
 Compilar e instalar:
 

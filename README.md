@@ -80,7 +80,9 @@ Expressive UI that runs the whole root flow on the phone through Shizuku:
    roll holder alive and caches X/S + craft/vphys for the current boot, so the
    next **Rootear** reuses them without repeating census/roll. The KernelSU Next
    manager is closed before/after rooting and a fresh instance is opened 3 s
-   after success.
+   after success. Manager discovery supports both the Main package
+   (`com.rifsxd.ksunext`) and the Spoofed build (label `KernelSU-Next`, random
+   package name); Spoofed is preferred if both are installed.
 
 The app bundles/copies at build time the binaries from `artifacts/` and
 `data/`, runs the same census → slide → roll → GLK1 profile → GhostLock →

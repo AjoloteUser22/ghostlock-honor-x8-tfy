@@ -33,7 +33,7 @@ class TfyUserService(private val context: Context) : ITfyUserService.Stub() {
         cancelled = true
     }
 
-    override fun runTfyFlow(callback: ITfyCallback, dryRun: Boolean) {
+    override fun runTfyFlow(callback: ITfyCallback, dryRun: Boolean, managerPackages: Array<String>) {
         if (!running.compareAndSet(false, true)) {
             // Duplicate binding callback while this service is already running:
             // log it but do not complete, otherwise the active flow's UI binding
@@ -42,7 +42,8 @@ class TfyUserService(private val context: Context) : ITfyUserService.Stub() {
             return
         }
         cancelled = false
-        Thread({ runCatching { flow(callback, dryRun) }.onFailure { e ->
+        val managers = managerPackages.toList()
+        Thread({ runCatching { flow(callback, dryRun, managers) }.onFailure { e ->
             safeLog(callback, "ERROR: ${e.javaClass.simpleName}: ${e.message}")
             safeComplete(callback, 1)
         } }, "tfy-root-flow").start()
@@ -232,14 +233,16 @@ class TfyUserService(private val context: Context) : ITfyUserService.Stub() {
 
     // ---- KernelSU Next manager handling ----
 
-    private fun isManagerRunning(): Boolean =
-        sh("pidof com.rifsxd.ksunext 2>/dev/null").out.trim().isNotEmpty()
+    private fun runningManager(packages: List<String>): String? =
+        packages.firstOrNull { sh("pidof '$it' 2>/dev/null").out.trim().isNotEmpty() }
 
-    private fun forceStopManager() {
-        sh("am force-stop com.rifsxd.ksunext 2>/dev/null; true")
+    private fun forceStopManagers(packages: List<String>) {
+        for (pkg in packages) {
+            sh("am force-stop '$pkg' 2>/dev/null; true")
+        }
     }
 
-    private fun flow(cb: ITfyCallback, dryRun: Boolean) {
+    private fun flow(cb: ITfyCallback, dryRun: Boolean, managerPackages: List<String>) {
         var exitCode = 1
         var hold: Process? = null
         var holdPid: Long? = null
@@ -263,9 +266,10 @@ class TfyUserService(private val context: Context) : ITfyUserService.Stub() {
             // before the module was loaded. Close it before the flow and let the
             // app launch a fresh instance after root completes.
             if (!dryRun) {
-                if (isManagerRunning()) {
-                    log(cb, "KernelSU Next manager estaba abierto; cerrándolo para refrescar su estado...")
-                    forceStopManager()
+                val running = runningManager(managerPackages)
+                if (running != null) {
+                    log(cb, "KernelSU Next manager detectado ($running); cerrándolo para refrescar su estado...")
+                    forceStopManagers(managerPackages)
                     Thread.sleep(500)
                 } else {
                     log(cb, "KernelSU Next manager no estaba abierto; se abrirá al completar el root.")
@@ -274,7 +278,7 @@ class TfyUserService(private val context: Context) : ITfyUserService.Stub() {
 
             if (enforcing && ksuLoaded && !dryRun) {
                 log(cb, "KernelSU ya está cargado en este boot; nada que hacer.")
-                forceStopManager()
+                forceStopManagers(managerPackages)
                 log(cb, "KernelSU Next se abrirá en 3 s...")
                 safeComplete(cb, 0); return
             }
@@ -462,7 +466,7 @@ class TfyUserService(private val context: Context) : ITfyUserService.Stub() {
             killHolders()
             if (success) {
                 clearCache()
-                forceStopManager()
+                forceStopManagers(managerPackages)
                 log(cb, "KernelSU Next se abrirá en 3 s...")
                 log(cb, ">>> ROOT + KERNELSU NEXT LISTOS")
                 exitCode = 0

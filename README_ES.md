@@ -83,7 +83,10 @@ de Shizuku:
    del roll y guarda X/S + craft/vphys para el boot actual, de modo que el
    siguiente **Rootear** los reutiliza sin repetir censo/roll. El manager de
    KernelSU Next se cierra antes/después del root y se abre una instancia
-   fresca 3 s después del éxito.
+   fresca 3 s después del éxito. La detección del manager soporta tanto el
+   paquete Main (`com.rifsxd.ksunext`) como el build Spoofed (etiqueta
+   `KernelSU-Next`, paquete aleatorio); si ambos están instalados prefiere
+   Spoofed.
 
 La app copia en tiempo de compilación los binarios de `artifacts/` y `data/`,
 ejecuta la misma cadena censo → slide → roll → perfil GLK1 → GhostLock →

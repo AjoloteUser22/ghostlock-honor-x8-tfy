@@ -1,6 +1,7 @@
 package com.tfyroot.app
 
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -75,11 +76,13 @@ class MainActivity : ComponentActivity() {
     private var resultText by mutableStateOf<String?>(null)
     private var resultOk by mutableStateOf(false)
     private var rooted by mutableStateOf(false)
+    private var managerPackages: List<String> = emptyList()
     private val logs = mutableStateListOf<String>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         rooted = isRootedForCurrentBoot()
+        managerPackages = findManagerPackages()
         shizuku = ShizukuRunner(applicationContext)
         shizuku.setStatusListener {
             runOnUiThread { refreshShizuku() }
@@ -106,6 +109,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         rooted = isRootedForCurrentBoot()
+        managerPackages = findManagerPackages()
         refreshShizuku()
     }
 
@@ -125,9 +129,42 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Find installed KernelSU Next managers, including the Spoofed build whose
+     * package name is randomized (e.g. kqvdie.zeykvw.hpbcyd in v3.4.2) but whose
+     * launcher label is still "KernelSU-Next".
+     */
+    private fun findManagerPackages(): List<String> {
+        val found = LinkedHashSet<String>()
+        val pm = packageManager
+        // Known package ids first (Main and the v3.4.2 Spoofed build).
+        for (pkg in listOf("com.rifsxd.ksunext", "kqvdie.zeykvw.hpbcyd")) {
+            runCatching { pm.getApplicationInfo(pkg, 0) }.getOrNull()?.let { found.add(pkg) }
+        }
+        runCatching {
+            for (app in pm.getInstalledApplications(PackageManager.GET_META_DATA)) {
+                val label = runCatching { app.loadLabel(pm).toString().trim() }.getOrNull() ?: continue
+                if (label.equals("KernelSU-Next", true) ||
+                    label.equals("KernelSU Next", true) ||
+                    label.equals("KernelSU", true)
+                ) {
+                    found.add(app.packageName)
+                }
+            }
+        }
+        return found.toList()
+    }
+
+    private fun preferredManagerPackage(): String? {
+        val fallback = findManagerPackages().ifEmpty { managerPackages }
+        // Prefer a Spoofed build when installed; otherwise the Main package.
+        return fallback.firstOrNull { it != "com.rifsxd.ksunext" } ?: fallback.firstOrNull()
+    }
+
     private fun openKernelSU() {
         runCatching {
-            val intent = packageManager.getLaunchIntentForPackage("com.rifsxd.ksunext")
+            val pkg = preferredManagerPackage()
+            val intent = if (pkg != null) packageManager.getLaunchIntentForPackage(pkg) else null
             if (intent != null) startActivity(intent)
         }
     }
@@ -166,6 +203,7 @@ class MainActivity : ComponentActivity() {
         logs.add(if (dryRun) "Diagnóstico: conectando con Shizuku..." else "Conectando con Shizuku...")
         shizuku.runFlow(
             dryRun = dryRun,
+            managerPackages = managerPackages,
             onLog = { line -> logs.add(line) },
             onComplete = { code ->
                 running = false
